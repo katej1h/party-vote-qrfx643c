@@ -71,8 +71,15 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   padding: 12px 16px 4px;
   max-width: 1320px; margin: 0 auto;
 }
-.brand { display: flex; align-items: center; gap: 8px; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; letter-spacing: .2px; }
+.brand { display: flex; align-items: center; gap: 8px; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; letter-spacing: .2px; white-space: nowrap; }
 .brand .logo { font-size: 22px; }
+@media (max-width: 460px) {
+  .top { padding: 10px 12px 4px; gap: 6px; }
+  .brand { font-size: 15px; gap: 5px; }
+  .brand .logo { font-size: 19px; }
+  .live { font-size: 11.5px; padding: 4px 8px; }
+  .pill { font-size: 13px; padding: 5px 10px; min-height: 36px; }
+}
 .top-actions { display: flex; align-items: center; gap: 8px; }
 .live { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); white-space: nowrap; }
 .live.on { color: var(--teal); border-color: var(--teal); }
@@ -185,7 +192,7 @@ body.tv .big-btn { color: #231A00; }
 
 /* ── TV / 진행자 화면 ─────────────────────── */
 body.tv .top { display: none; }
-.tv-view { max-width: 1320px; margin: 0 auto; padding: 18px 24px 22px; display: grid; grid-template-columns: minmax(300px, 370px) minmax(0, 1fr); gap: 26px; align-items: start; }
+.tv-view { max-width: 1320px; margin: 0 auto; padding: 14px 24px 14px; display: grid; grid-template-columns: minmax(290px, 350px) minmax(0, 1fr); gap: 24px; align-items: start; }
 @media (max-width: 920px) { body.tv main { padding: 0 12px calc(20px + env(safe-area-inset-bottom)); } .tv-view { grid-template-columns: 1fr; gap: 16px; padding: 12px 2px 18px; } }
 .tv-qr-card { background: var(--card); border: 2px solid var(--line); border-radius: 26px; padding: 16px 16px 14px; box-shadow: var(--shadow); text-align: center; }
 .qr-box { background: #fff; border-radius: 18px; padding: 10px; aspect-ratio: 1 / 1; max-width: 330px; margin: 0 auto; }
@@ -201,24 +208,24 @@ body.tv .top { display: none; }
 .tv-total b { font-family: 'Jua', sans-serif; font-size: 32px; color: var(--amber); line-height: 1; }
 .tv-actions { display: flex; gap: 8px; align-items: center; }
 .tv-win {
-  margin-top: 12px; padding: 12px 20px; border-radius: 20px;
+  margin-top: 8px; padding: 8px 20px; border-radius: 18px;
   background: linear-gradient(120deg, #FFD45E, #FFAE1A);
-  color: #2A1B00; font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.2;
+  color: #2A1B00; font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(22px, 2.3vw, 32px); line-height: 1.18;
   box-shadow: 0 10px 30px rgba(255, 180, 0, .35);
   animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
 }
-.tv-bars { margin-top: 14px; display: flex; flex-direction: column; gap: 5px; }
+.tv-bars { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .tv-row {
-  display: grid; grid-template-columns: 38px 120px 1fr 78px; align-items: center; gap: 12px;
-  padding: 4px 12px; border-radius: 15px; min-height: 40px;
+  display: grid; grid-template-columns: 34px 112px 1fr 70px; align-items: center; gap: 12px;
+  padding: 2px 12px; border-radius: 14px; min-height: 34px;
 }
 .tv-row.win { background: linear-gradient(90deg, rgba(255, 194, 51, .24), rgba(255, 194, 51, .04)); box-shadow: inset 0 0 0 2px rgba(255, 194, 51, .55); }
 .tv-rank { font-weight: 900; font-size: 17px; color: var(--ink2); text-align: center; font-variant-numeric: tabular-nums; }
 .tv-row.win .tv-rank { font-size: 21px; color: var(--amber); }
-.tv-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(19px, 1.8vw, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tv-track { height: clamp(18px, 2.2vw, 28px); border-radius: 14px; background: var(--track); overflow: hidden; }
-.tv-fill { height: 100%; border-radius: 14px; width: 0; background: var(--c, var(--amber)); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
-.tv-cnt { text-align: right; font-weight: 900; font-size: clamp(18px, 1.7vw, 24px); font-variant-numeric: tabular-nums; }
+.tv-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(18px, 1.55vw, 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-track { height: clamp(16px, 1.75vw, 22px); border-radius: 12px; background: var(--track); overflow: hidden; }
+.tv-fill { height: 100%; border-radius: 12px; width: 0; background: var(--c, var(--amber)); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.tv-cnt { text-align: right; font-weight: 900; font-size: clamp(17px, 1.5vw, 22px); font-variant-numeric: tabular-nums; }
 .tv-names { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: -2px; padding-bottom: 2px; }
 .tv-names span { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink2); }
 .tv-empty { margin-top: 26px; padding: 26px; text-align: center; border: 2px dashed var(--line); border-radius: 20px; color: var(--ink2); font-size: 18px; }
@@ -395,8 +402,8 @@ body.tv .top { display: none; }
   /* ══════════════════════════════════════════════════════════
      1. 설정 상수
      ══════════════════════════════════════════════════════════ */
-  var NTFY_BASE = 'https://ntfy.sh';
   var NTFY_TOPIC = 'vrvote-9k3m7x2q8d';          // 추측 어려운 무작위 토픽명
+  var NTFY_SERVERS = ['https://ntfy.adminforge.de', 'https://ntfy.envs.net'];   // 번갈아 쓰는 공개 ntfy 서버 2곳(이중화)
   var PUBLIC_URL = 'https://katej1h.github.io/party-vote-qrfx643c/';   // 배포 주소(QR에 이 주소를 인코딩)
   var DEFAULT_TITLE = '오늘 밤 인기 1위는?';
   var DEFAULT_CANDS = ['허업', '허진', '허완', '허단', '훈길', '상협', '현정', '민지', '재원', '유현', '이솔', '이솜', '민성', '다은'];
@@ -627,12 +634,12 @@ body.tv .top { display: none; }
       return { size: size, modules: best, mask: bestMask, version: version };
     }
     function toSvg(text) {
-      var q = QR.encode(text), m = q.modules, n = m.size + 8, path = '';
-      for (var y = 0; y < m.size; y++) {
+      var q = QR.encode(text), m = q.modules, sz = q.size, n = sz + 8, path = '';
+      for (var y = 0; y < sz; y++) {
         var x = 0;
-        while (x < m.size) {
+        while (x < sz) {
           if (m[y][x]) {
-            var s = x; while (x < m.size && m[y][x]) x++;
+            var s = x; while (x < sz && m[y][x]) x++;
             path += 'M' + (s + 4) + ' ' + (y + 4) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z';
           } else x++;
         }
@@ -646,72 +653,100 @@ body.tv .top { display: none; }
   /* ══════════════════════════════════════════════════════════
      3. 실시간 동기화 (ntfy.sh 공개 토픽)
      ══════════════════════════════════════════════════════════ */
-  var NET = { seen: {}, lastTime: 0, votes: {}, dead: {}, cfg: null, es: null, live: false, loaded: false, qrText: '' };
+  var NET = { seen: {}, lastTime: {}, open: {}, votes: {}, dead: {}, cfg: null, es: [], live: false, loaded: false, qrText: '' };
+  var PUB_SEQ = 0;
 
-  function publish(obj) {
-    obj.ts = Date.now();
-    if (obj.k === 'cfg' && !obj.rev) obj.rev = obj.ts;
-    return fetch(NTFY_BASE + '/' + NTFY_TOPIC, { method: 'POST', body: JSON.stringify(obj) })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json().catch(function () { return null; }); });
-  }
-
-  function handleRaw(msg) {
-    if (!msg || !msg.id || NET.seen[msg.id]) return;
-    NET.seen[msg.id] = 1;
-    if (msg.time && msg.time > NET.lastTime) NET.lastTime = msg.time;
-    if (msg.event && msg.event !== 'message') return;
-    var o;
-    try { o = JSON.parse(msg.message); } catch (e) { return; }
+  function applyObject(o) {
     if (!o || !o.k) return;
+    if (o.mid) { if (NET.seen['m:' + o.mid]) return; NET.seen['m:' + o.mid] = 1; }
     if (o.k === 'cfg') {
       if (!NET.cfg || (o.rev || 0) > (NET.cfg.rev || 0)) { NET.cfg = o; renderAll(); }
     } else if (o.k === 'v') {
       if (o.by && o.c) {
-        var ts = o.ts || msg.time || 0;
+        var ts = o.ts || 0;
         if (ts >= (NET.dead[o.by] || 0)) { NET.votes[o.by] = { c: o.c, n: o.n || '', rid: o.rid, ts: ts }; renderAll(); }
       }
     } else if (o.k === 'x') {
-      if (o.by) { NET.dead[o.by] = o.ts || msg.time || 0; if (NET.votes[o.by]) delete NET.votes[o.by]; renderAll(); }
+      if (o.by) { NET.dead[o.by] = o.ts || 0; if (NET.votes[o.by]) delete NET.votes[o.by]; renderAll(); }
     }
   }
 
-  function consumeText(txt) {
-    if (!txt) return;
-    txt.split('\n').forEach(function (line) {
-      if (!line.trim()) return;
-      try { handleRaw(JSON.parse(line)); } catch (e) {}
+  // 두 서버에 동시에 발행. 한 곳이라도 성공하면 바로 내 화면에 반영한다.
+  function publish(obj) {
+    obj.ts = Date.now();
+    obj.mid = getDeviceId() + '-' + (++PUB_SEQ) + '-' + obj.ts.toString(36);
+    if (obj.k === 'cfg' && !obj.rev) obj.rev = obj.ts;
+    var body = JSON.stringify(obj);
+    return new Promise(function (resolve, reject) {
+      var fail = 0, done = false;
+      NTFY_SERVERS.forEach(function (s) {
+        fetch(s + '/' + NTFY_TOPIC, { method: 'POST', body: body })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r; })
+          .then(function () { applyObject(obj); if (!done) { done = true; resolve(obj); } })
+          .catch(function () { fail++; if (!done && fail === NTFY_SERVERS.length) { done = true; reject(new Error('publish failed')); } });
+      });
     });
+  }
+
+  function handleRaw(msg) {
+    if (!msg || !msg.id || NET.seen['s:' + msg.id]) return;
+    NET.seen['s:' + msg.id] = 1;
+    if (msg.event && msg.event !== 'message') return;
+    var o;
+    try { o = JSON.parse(msg.message); } catch (e) { return; }
+    applyObject(o);
   }
 
   function setLive(state) {
     NET.live = state === 'on';
     var dot = document.getElementById('liveDot');
     if (!dot) return;
-    if (state === 'on') { dot.className = 'live on'; dot.textContent = '● 실시간 연결됨'; }
+    if (state === 'on') { dot.className = 'live on'; dot.textContent = '● 실시간'; }
     else if (state === 'mid') { dot.className = 'live mid'; dot.textContent = '○ 연결 중…'; }
-    else { dot.className = 'live off'; dot.textContent = '↻ 다시 연결 중…'; }
+    else { dot.className = 'live off'; dot.textContent = '↻ 재연결 중…'; }
   }
 
-  function catchUp() {
-    var since = NET.lastTime ? String(NET.lastTime) : 'all';
-    return fetch(NTFY_BASE + '/' + NTFY_TOPIC + '/json?poll=1&since=' + encodeURIComponent(since))
-      .then(function (r) { return r.text(); })
-      .then(consumeText)
+  function refreshLive() {
+    var n = 0;
+    NTFY_SERVERS.forEach(function (s) { if (NET.open[s]) n++; });
+    setLive(n > 0 ? 'on' : (NET.loaded ? 'off' : 'mid'));
+  }
+
+  function pollServer(s) {
+    var since = NET.lastTime[s] ? String(NET.lastTime[s]) : 'all';
+    return fetch(s + '/' + NTFY_TOPIC + '/json?poll=1&since=' + encodeURIComponent(since))
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (txt) {
+        if (!txt) return;
+        txt.split('\n').forEach(function (line) {
+          if (!line.trim()) return;
+          try {
+            var m = JSON.parse(line);
+            if (m && m.time && m.time > (NET.lastTime[s] || 0)) NET.lastTime[s] = m.time;
+            handleRaw(m);
+          } catch (e) {}
+        });
+      })
       .catch(function () {});
   }
 
+  function catchUp() { return Promise.all(NTFY_SERVERS.map(pollServer)); }
+
   function connectSSE() {
     if (!window.EventSource) return;
-    var since = NET.lastTime ? String(NET.lastTime) : 'all';
-    var es = new EventSource(NTFY_BASE + '/' + NTFY_TOPIC + '/sse?since=' + encodeURIComponent(since));
-    NET.es = es;
-    es.onopen = function () { setLive('on'); };
-    es.onmessage = function (ev) { try { handleRaw(JSON.parse(ev.data)); } catch (e) {} };
-    es.onerror = function () { setLive('off'); };
+    NTFY_SERVERS.forEach(function (s) {
+      var since = NET.lastTime[s] ? String(NET.lastTime[s]) : 'all';
+      var es = new EventSource(s + '/' + NTFY_TOPIC + '/sse?since=' + encodeURIComponent(since));
+      NET.es.push(es);
+      es.onopen = function () { NET.open[s] = true; refreshLive(); };
+      es.onmessage = function (ev) { try { handleRaw(JSON.parse(ev.data)); } catch (e) {} };
+      es.onerror = function () { NET.open[s] = false; refreshLive(); };
+    });
   }
 
   setInterval(function () { if (!NET.live && NET.loaded) catchUp(); }, 12000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && NET.loaded) catchUp(); });
+  window.addEventListener('online', function () { if (NET.loaded) catchUp(); });
 
   /* ══════════════════════════════════════════════════════════
      4. 상태 · 도우미
@@ -789,7 +824,7 @@ body.tv .top { display: none; }
     } catch (e) { return location.href; }
   }
 
-  var ST = { choice: null, nameMode: 'anon', view: 'vote', sending: false };
+  var ST = { choice: null, nameMode: 'anon', peek: false, sending: false };
 
   /* ══════════════════════════════════════════════════════════
      5. 그리기 — 참가자
@@ -828,7 +863,7 @@ body.tv .top { display: none; }
 
     // 후보 버튼
     var grid = $('candGrid');
-    var sig = c.cands.map(function (x) { return x.id + ':' + x.n; }).join('|') + '#' + (ST.choice || '');
+    var sig = (NET.cfg ? '1' : '0') + '#' + c.cands.map(function (x) { return x.id + ':' + x.n; }).join('|') + '#' + (ST.choice || '');
     if (grid.dataset.sig !== sig) {
       grid.dataset.sig = sig;
       grid.textContent = '';
@@ -966,9 +1001,7 @@ body.tv .top { display: none; }
 
   function syncView() {
     if (IS_TV) { showView('tvView'); return; }
-    var my = myVote();
-    if (my) ST.view = 'result';
-    showView(ST.view === 'result' ? 'resultView' : 'voteView');
+    showView((myVote() || ST.peek) ? 'resultView' : 'voteView');
   }
 
   function renderAll() {
@@ -998,11 +1031,10 @@ body.tv .top { display: none; }
     }
     var myDev = getDeviceId();
     ST.sending = true; updateVoteBar();
-    publish({ k: 'v', rid: c.rid, by: myDev, c: ST.choice, n: nm }).then(function (resp) {
+    publish({ k: 'v', rid: c.rid, by: myDev, c: ST.choice, n: nm }).then(function () {
       ST.sending = false;
-      if (resp && resp.id) handleRaw(resp);
       saveMyVote({ by: myDev, c: ST.choice, n: nm, rid: c.rid });
-      ST.view = 'result';
+      ST.peek = false;
       renderAll();
       toast('투표 완료! 결과가 실시간으로 바뀌어요 🎉');
     }).catch(function () {
@@ -1022,10 +1054,7 @@ body.tv .top { display: none; }
     next.k = 'cfg';
     next.ts = Date.now();
     next.rev = next.ts;
-    publish(next).then(function (resp) {
-      if (resp && resp.id) handleRaw(resp);
-      else { NET.cfg = next; renderAll(); }
-    }).catch(function () {
+    publish(next).catch(function () {
       toast('저장이 안 됐어요. 인터넷을 확인해 주세요');
     });
   }
@@ -1033,10 +1062,7 @@ body.tv .top { display: none; }
   function hostBoot() {
     if (NET.cfg) return;
     var d = defaultCfg();
-    publish(d).then(function (resp) {
-      if (resp && resp.id) handleRaw(resp);
-      else { NET.cfg = d; renderAll(); }
-    }).catch(function () { toast('진행자 설정을 올리지 못했어요. 인터넷을 확인해 주세요'); });
+    publish(d).catch(function () { toast('진행자 설정을 올리지 못했어요. 인터넷을 확인해 주세요'); });
   }
 
   var draft = null;
@@ -1116,7 +1142,7 @@ body.tv .top { display: none; }
   function unlockDevice() {
     var c = cfg();
     if (c.rid) { try { localStorage.removeItem(LS_VOTE_PREFIX + c.rid); } catch (e) {} }
-    publish({ k: 'x', by: getDeviceId() }).then(function (resp) { if (resp && resp.id) handleRaw(resp); }).catch(function () {});
+    publish({ k: 'x', by: getDeviceId() }).catch(function () {});
     toast('🔓 이 기기의 투표 잠금을 풀었어요. 참가자 화면에서 다시 투표해 보세요');
   }
 
@@ -1134,8 +1160,8 @@ body.tv .top { display: none; }
     $('anonBtn').addEventListener('click', function () { pickNameMode('anon'); });
     $('nameBtn').addEventListener('click', function () { pickNameMode('name'); });
     $('voteSubmitBtn').addEventListener('click', submitVote);
-    $('peekBtn').addEventListener('click', function () { ST.view = 'result'; syncView(); });
-    $('backVoteBtn').addEventListener('click', function () { ST.view = 'vote'; syncView(); });
+    $('peekBtn').addEventListener('click', function () { ST.peek = true; syncView(); });
+    $('backVoteBtn').addEventListener('click', function () { ST.peek = false; syncView(); });
 
     $('openSettings').addEventListener('click', openSettings);
     $('closeSettings').addEventListener('click', closeSettings);
@@ -1163,23 +1189,19 @@ body.tv .top { display: none; }
 
   function start() {
     bind();
-    ST.view = 'vote';
+    ST.peek = false;
     renderAll();
-    // 1) 캐시된 메시지 받아오기 → 2) 실시간 SSE 연결 → 3) TV면 설정 없을 때 기본값 발행
-    fetch(NTFY_BASE + '/' + NTFY_TOPIC + '/json?poll=1&since=all')
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(consumeText)
-      .catch(function () {})
-      .then(function () {
-        NET.loaded = true;
-        connectSSE();
-        if (IS_TV) hostBoot();
-        renderAll();
-      });
+    // 1) 두 서버의 캐시된 메시지 받아오기 → 2) 양쪽 SSE 연결 → 3) TV면 설정 없을 때 기본값 발행
+    catchUp().then(function () {
+      NET.loaded = true;
+      connectSSE();
+      if (IS_TV) hostBoot();
+      renderAll();
+    });
   }
 
-  // 테스트·디버그용 훅
-  window.__voteApp = { QR: QR, NET: NET, cfg: cfg, tally: tally, publish: publish, handleRaw: handleRaw, shareUrl: shareUrl };
+    // 테스트·디버그용 훅
+  window.__voteApp = { QR: QR, NET: NET, cfg: cfg, tally: tally, publish: publish, handleRaw: handleRaw, applyObject: applyObject, shareUrl: shareUrl, pollServer: pollServer, pollAll: catchUp, ST: ST, myVote: myVote, syncView: syncView };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
