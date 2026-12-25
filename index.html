@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF4E0">
+<meta name="robots" content="noindex,nofollow">
+<title>실시간 QR 투표</title>
+<link rel="canonical" href="https://katej1h.github.io/party-vote-qrfx643c/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* 파티 무드: 따뜻한 크림 바탕 + 잉크빛 글자 + 앰버·틸·인디고 포인트 (TV 모드는 짙은 남색) */
+:root {
+  --bg: #FFF4E0;
+  --bg-grad: radial-gradient(120% 70% at 50% 0%, #FFE3B0 0%, rgba(255, 227, 176, 0) 62%), linear-gradient(180deg, #FFF4E0, #FFEDD2 100%);
+  --ink: #1F2437;
+  --ink2: #5B6175;
+  --card: #FFFFFF;
+  --line: #EAD9BC;
+  --track: #F4E6CC;
+  --chip: #FFF0C9;
+  --amber: #F59E0B;
+  --amber-d: #B45309;
+  --amber-soft: #FFE7B0;
+  --teal: #0D9488;
+  --indigo: #4338CA;
+  --danger: #B91C1C;
+  --shadow: 0 10px 26px rgba(120, 80, 20, .13);
+  --btn-ink: #FFFFFF;
+}
+body.tv {
+  --bg: #0F1629;
+  --bg-grad: radial-gradient(120% 70% at 50% 0%, #24346A 0%, rgba(36, 52, 106, 0) 60%), linear-gradient(180deg, #0F1629, #0B1126 100%);
+  --ink: #FFF7E8;
+  --ink2: #B9C2DD;
+  --card: #1C2745;
+  --line: #33406B;
+  --track: #243258;
+  --chip: #3A2F14;
+  --amber: #FFC233;
+  --amber-d: #FFD766;
+  --amber-soft: #47380F;
+  --teal: #2DD4BF;
+  --indigo: #A5B4FC;
+  --shadow: 0 14px 34px rgba(0, 0, 0, .40);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg); }
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--bg-grad);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+
+/* ── 상단 바 ─────────────────────────────── */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px 4px;
+  max-width: 1320px; margin: 0 auto;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; letter-spacing: .2px; }
+.brand .logo { font-size: 22px; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.live { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); white-space: nowrap; }
+.live.on { color: var(--teal); border-color: var(--teal); }
+.live.mid { color: var(--amber-d); border-color: var(--amber); }
+.live.off { color: var(--amber-d); border-color: var(--amber); }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 6px 13px; border-radius: 999px;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  text-decoration: none; font-weight: 700; font-size: 14.5px; white-space: nowrap;
+}
+.pill:active { transform: scale(.97); }
+body.tv .pill.dark { background: #26345E; border-color: #3D4E86; }
+
+main { max-width: 720px; margin: 0 auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+body.tv main { max-width: none; padding: 0; }
+
+/* ── 참가자 투표 화면 ─────────────────────── */
+.hero { padding: 10px 2px 4px; }
+.kicker { font-size: 13px; font-weight: 800; color: var(--amber-d); letter-spacing: .4px; margin-bottom: 2px; }
+.topic { font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(27px, 7.4vw, 36px); line-height: 1.18; color: var(--ink); }
+.topic.small { font-size: clamp(22px, 6vw, 28px); }
+.sub { margin-top: 6px; color: var(--ink2); font-size: 14.5px; }
+
+.anon-row { margin: 14px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 5px; }
+.seg-btn { min-height: 46px; border-radius: 12px; border: none; background: transparent; font-weight: 800; font-size: 15px; color: var(--ink2); padding: 6px 8px; }
+.seg-btn.active { background: var(--ink); color: var(--bg); }
+body.tv .seg-btn.active { background: var(--amber); color: #231A00; }
+.seg-btn:active { transform: scale(.98); }
+.anon-note { font-size: 13px; color: var(--ink2); }
+.text-input {
+  width: 100%; min-height: 48px; border-radius: 13px; border: 2px solid var(--line);
+  background: var(--card); color: var(--ink); font: inherit; font-size: 16px; padding: 8px 12px;
+  outline: none;
+}
+.text-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245, 158, 11, .25); }
+
+.cand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+@media (min-width: 560px) { .cand-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.cand {
+  position: relative; min-height: 62px; padding: 8px 8px;
+  border-radius: 17px; border: 2px solid var(--line); background: var(--card);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 22px; line-height: 1.1; color: var(--ink);
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  box-shadow: 0 3px 0 rgba(120, 80, 20, .12);
+  transition: transform .07s ease, border-color .12s ease, background .12s ease, box-shadow .12s ease;
+  word-break: keep-all;
+}
+.cand:active { transform: scale(.96); }
+.cand.sel { border-color: var(--amber-d); background: var(--chip); box-shadow: 0 0 0 3px rgba(245, 158, 11, .38), 0 3px 0 rgba(120, 80, 20, .16); }
+.cand.sel::after { content: '✓'; position: absolute; top: 6px; right: 9px; font-family: 'Pretendard', sans-serif; font-size: 15px; font-weight: 900; color: var(--amber-d); }
+.cand[disabled] { opacity: .55; }
+
+.wait { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--chip); border: 2px dashed var(--amber); font-weight: 700; font-size: 14.5px; }
+
+.vote-bar {
+  position: sticky; bottom: 0; z-index: 5;
+  margin: 16px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255, 244, 224, 0) 0%, var(--bg) 28%);
+}
+.big-btn {
+  width: 100%; min-height: 58px; border-radius: 18px; border: none;
+  background: var(--ink); color: var(--btn-ink); font-weight: 900; font-size: 18px;
+  letter-spacing: .2px; box-shadow: 0 5px 0 rgba(0, 0, 0, .22);
+  transition: transform .07s ease, opacity .15s ease;
+  padding: 10px 14px;
+}
+body.tv .big-btn { color: #231A00; }
+.big-btn:active { transform: translateY(2px); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+.big-btn[disabled] { opacity: .42; box-shadow: none; cursor: default; }
+.big-btn.amber { background: var(--amber); color: #231A00; }
+.big-btn.ghost { background: var(--card); color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+.big-btn.danger { background: var(--danger); color: #fff; }
+.see-link { text-align: center; margin-top: 14px; }
+.link-btn { background: none; border: none; font-weight: 800; font-size: 14.5px; color: var(--indigo); text-decoration: underline; text-underline-offset: 3px; padding: 10px 12px; min-height: 44px; }
+
+/* ── 결과 화면(참가자) ─────────────────────── */
+.res-head { padding: 8px 2px 2px; }
+.total-chip { display: inline-flex; align-items: baseline; gap: 2px; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); font-weight: 800; font-size: 15px; }
+.total-chip b { font-size: 22px; font-family: 'Jua', sans-serif; color: var(--amber-d); margin-right: 2px; }
+.win-banner {
+  margin-top: 12px; padding: 14px 16px; border-radius: 18px;
+  background: linear-gradient(120deg, #FFD45E, #FFB627);
+  color: #2A1B00; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 21px; line-height: 1.3;
+  box-shadow: 0 8px 22px rgba(200, 130, 0, .30);
+  animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes pop { 0% { transform: scale(.9); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+.my-chip { margin-top: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--chip); border: 2px solid var(--amber); font-weight: 800; font-size: 15px; }
+.my-chip .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+
+.res-bars { margin-top: 12px; }
+.res-row {
+  display: grid; grid-template-columns: 26px minmax(56px, 76px) 1fr 46px; align-items: center; gap: 8px;
+  padding: 6px 6px; border-radius: 13px;
+}
+.res-row.top { background: var(--chip); }
+.res-rank { font-weight: 900; font-size: 14px; color: var(--ink2); text-align: center; font-variant-numeric: tabular-nums; }
+.res-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res-track { height: 22px; border-radius: 11px; background: var(--track); overflow: hidden; }
+.res-fill { height: 100%; border-radius: 11px; width: 0; min-width: 0; background: var(--c, var(--amber)); transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+.res-cnt { text-align: right; font-weight: 900; font-size: 16px; font-variant-numeric: tabular-nums; }
+.res-names { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: -3px; padding-bottom: 2px; }
+.res-names span { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink2); }
+.res-foot { margin-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ghost-btn { min-height: 48px; padding: 8px 18px; border-radius: 15px; border: 2px solid var(--line); background: var(--card); font-weight: 800; font-size: 15.5px; color: var(--ink); }
+.ghost-btn:active { transform: scale(.97); }
+.hint { font-size: 13px; color: var(--ink2); text-align: center; }
+
+/* ── TV / 진행자 화면 ─────────────────────── */
+body.tv .top { display: none; }
+.tv-view { max-width: 1320px; margin: 0 auto; padding: 18px 24px 22px; display: grid; grid-template-columns: minmax(300px, 370px) minmax(0, 1fr); gap: 26px; align-items: start; }
+@media (max-width: 920px) { body.tv main { padding: 0 12px calc(20px + env(safe-area-inset-bottom)); } .tv-view { grid-template-columns: 1fr; gap: 16px; padding: 12px 2px 18px; } }
+.tv-qr-card { background: var(--card); border: 2px solid var(--line); border-radius: 26px; padding: 16px 16px 14px; box-shadow: var(--shadow); text-align: center; }
+.qr-box { background: #fff; border-radius: 18px; padding: 10px; aspect-ratio: 1 / 1; max-width: 330px; margin: 0 auto; }
+.qr-box svg { display: block; width: 100%; height: 100%; }
+.qr-cap { margin-top: 12px; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 21px; line-height: 1.25; color: var(--ink); }
+.qr-url { margin-top: 6px; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--ink2); word-break: break-all; }
+.tv-main { min-width: 0; }
+.tv-head { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.tv-title-wrap { flex: 1 1 320px; min-width: 0; }
+.tv-round { font-size: 14px; font-weight: 800; color: var(--amber); letter-spacing: .5px; }
+.tv-topic { font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; color: var(--ink); overflow-wrap: anywhere; }
+.tv-total { display: flex; align-items: baseline; gap: 4px; padding: 8px 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); font-size: 17px; font-weight: 800; white-space: nowrap; }
+.tv-total b { font-family: 'Jua', sans-serif; font-size: 32px; color: var(--amber); line-height: 1; }
+.tv-actions { display: flex; gap: 8px; align-items: center; }
+.tv-win {
+  margin-top: 12px; padding: 12px 20px; border-radius: 20px;
+  background: linear-gradient(120deg, #FFD45E, #FFAE1A);
+  color: #2A1B00; font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.2;
+  box-shadow: 0 10px 30px rgba(255, 180, 0, .35);
+  animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+.tv-bars { margin-top: 14px; display: flex; flex-direction: column; gap: 5px; }
+.tv-row {
+  display: grid; grid-template-columns: 38px 120px 1fr 78px; align-items: center; gap: 12px;
+  padding: 4px 12px; border-radius: 15px; min-height: 40px;
+}
+.tv-row.win { background: linear-gradient(90deg, rgba(255, 194, 51, .24), rgba(255, 194, 51, .04)); box-shadow: inset 0 0 0 2px rgba(255, 194, 51, .55); }
+.tv-rank { font-weight: 900; font-size: 17px; color: var(--ink2); text-align: center; font-variant-numeric: tabular-nums; }
+.tv-row.win .tv-rank { font-size: 21px; color: var(--amber); }
+.tv-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(19px, 1.8vw, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-track { height: clamp(18px, 2.2vw, 28px); border-radius: 14px; background: var(--track); overflow: hidden; }
+.tv-fill { height: 100%; border-radius: 14px; width: 0; background: var(--c, var(--amber)); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.tv-cnt { text-align: right; font-weight: 900; font-size: clamp(18px, 1.7vw, 24px); font-variant-numeric: tabular-nums; }
+.tv-names { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: -2px; padding-bottom: 2px; }
+.tv-names span { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink2); }
+.tv-empty { margin-top: 26px; padding: 26px; text-align: center; border: 2px dashed var(--line); border-radius: 20px; color: var(--ink2); font-size: 18px; }
+
+/* ── 설정 시트 ─────────────────────────────── */
+.mask { position: fixed; inset: 0; z-index: 30; background: rgba(10, 14, 28, .62); display: flex; align-items: flex-start; justify-content: center; padding: 20px 12px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; }
+.sheet { width: 100%; max-width: 600px; background: var(--bg); color: var(--ink); border-radius: 24px; border: 2px solid var(--line); box-shadow: 0 22px 60px rgba(0, 0, 0, .45); margin: auto 0; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; }
+.sheet-head h2 { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 24px; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); font-size: 18px; font-weight: 900; }
+.sheet-body { padding: 4px 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field > span { font-weight: 800; font-size: 14.5px; }
+.field hr, .sheet-body hr { border: none; border-top: 2px dashed var(--line); margin: 2px 0; width: 100%; }
+.text-input.num { max-width: 120px; }
+.set-cands { display: flex; flex-direction: column; gap: 7px; }
+.set-cand { display: flex; gap: 7px; align-items: center; }
+.set-cand .text-input { flex: 1 1 auto; min-width: 0; }
+.del-btn { flex: none; width: 46px; height: 46px; border-radius: 13px; border: 2px solid var(--line); background: var(--card); font-size: 17px; font-weight: 900; color: var(--danger); }
+.mini-btn { align-self: flex-start; min-height: 44px; padding: 6px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font-weight: 800; font-size: 14.5px; }
+.seg.wide { width: 100%; }
+.confirm-box { margin-top: 4px; padding: 14px; border-radius: 16px; background: var(--chip); border: 2px solid var(--amber); font-size: 15px; }
+.confirm-actions { display: flex; gap: 8px; margin-top: 12px; }
+.confirm-actions > * { flex: 1 1 0; }
+
+/* ── 토스트 ─────────────────────────────── */
+.toast {
+  position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 50; max-width: min(92vw, 480px); padding: 11px 18px; border-radius: 14px;
+  background: #1F2437; color: #FFF7E8; font-weight: 700; font-size: 14.5px; text-align: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
+  animation: toastIn .25s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">🗳️</span><span>실시간 QR 투표</span></div>
+  <div class="top-actions">
+    <span id="liveDot" class="live mid">○ 연결 중…</span>
+    <a id="switchLink" class="pill" href="?mode=tv" aria-label="TV 큰 화면으로 보기">📺 TV 화면</a>
+  </div>
+</header>
+
+<main>
+  <!-- ① 참가자 투표 화면 -->
+  <section id="voteView" class="view vote-view" aria-label="투표하기">
+    <div class="hero">
+      <p class="kicker" id="roundTag">1라운드 · 1인 1표</p>
+      <h1 class="topic" id="topicTitle">오늘 밤 인기 1위는?</h1>
+      <p class="sub" id="voteSub">이름을 누르고 아래 <b>투표하기</b>를 눌러 주세요</p>
+    </div>
+    <div id="anonRow" class="anon-row">
+      <div class="seg" role="group" aria-label="이름 표시 방법">
+        <button type="button" class="seg-btn active" id="anonBtn">🙈 익명으로</button>
+        <button type="button" class="seg-btn" id="nameBtn">🙋 내 이름 표시</button>
+      </div>
+      <input id="nameInput" class="text-input" maxlength="10" placeholder="표시할 이름 (예: 재원)" autocomplete="off" hidden aria-label="표시할 이름">
+      <p class="anon-note" id="anonNote">누가 골랐는지는 아무도 몰라요</p>
+    </div>
+    <div id="candGrid" class="cand-grid" role="group" aria-label="후보 고르기"></div>
+    <p id="waitBox" class="wait" hidden>⏳ 진행자 화면(TV)이 열리면 바로 투표할 수 있어요…</p>
+    <div class="vote-bar" id="voteBar">
+      <button type="button" class="big-btn" id="voteSubmitBtn" disabled>이름을 먼저 골라 주세요</button>
+    </div>
+    <p class="see-link"><button type="button" class="link-btn" id="peekBtn">📊 실시간 결과 먼저 보기</button></p>
+  </section>
+
+  <!-- ② 참가자 결과 화면 -->
+  <section id="resultView" class="view result-view" aria-label="실시간 결과" hidden>
+    <div class="res-head">
+      <p class="kicker" id="resRoundTag">1라운드</p>
+      <h1 class="topic small" id="resTitle">오늘 밤 인기 1위는?</h1>
+      <div class="total-chip"><b id="resTotal">0</b><span>/</span><span id="resExpected">14</span><span>명 투표</span></div>
+    </div>
+    <div id="winBanner" class="win-banner" hidden></div>
+    <div id="myVoteChip" class="my-chip" hidden></div>
+    <div id="resBars" class="res-bars"></div>
+    <div class="res-foot">
+      <button type="button" class="ghost-btn" id="backVoteBtn" hidden>← 투표하러 가기</button>
+      <p class="hint">표가 들어오면 1초 안에 저절로 바뀌어요</p>
+    </div>
+  </section>
+
+  <!-- ③ 진행자 / TV 화면 -->
+  <section id="tvView" class="view tv-view" aria-label="진행자 TV 화면" hidden>
+    <div class="tv-qr-card">
+      <div class="qr-box" id="tvQr"></div>
+      <p class="qr-cap">📱 휴대폰 카메라로 QR을 찍어 주세요</p>
+      <p class="qr-url" id="tvUrl"></p>
+    </div>
+    <div class="tv-main">
+      <div class="tv-head">
+        <div class="tv-title-wrap">
+          <p class="tv-round" id="tvRound">1라운드</p>
+          <h1 class="tv-topic" id="tvTopic">오늘 밤 인기 1위는?</h1>
+        </div>
+        <div class="tv-total"><b id="tvTotal">0</b><span>/ <span id="tvExpected">14</span>명 투표</span></div>
+        <div class="tv-actions">
+          <button type="button" class="pill dark" id="openSettings">⚙️ 설정</button>
+          <a class="pill dark" id="tvToVote" href="./">📱 참가자 화면</a>
+        </div>
+      </div>
+      <div class="tv-win" id="tvWin" hidden></div>
+      <div class="tv-bars" id="tvBars"></div>
+      <p class="tv-empty" id="tvEmpty" hidden>아직 표가 없어요. QR을 찍으면 1초 안에 여기에 막대가 자라나요!</p>
+    </div>
+  </section>
+</main>
+
+<!-- 설정 시트 -->
+<div id="settingsMask" class="mask" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="setHead">
+    <div class="sheet-head">
+      <h2 id="setHead">⚙️ 진행자 설정</h2>
+      <button type="button" class="icon-btn" id="closeSettings" aria-label="설정 닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <label class="field"><span>주제</span>
+        <input id="setTitle" class="text-input" maxlength="40" autocomplete="off">
+      </label>
+      <label class="field"><span>참가 인원 (분모)</span>
+        <input id="setExpected" class="text-input num" type="number" inputmode="numeric" min="1" max="99">
+      </label>
+      <div class="field">
+        <span>후보 (이름을 고치거나 지울 수 있어요)</span>
+        <div id="setCands" class="set-cands"></div>
+        <button type="button" class="mini-btn" id="addCandBtn">+ 후보 추가</button>
+      </div>
+      <button type="button" class="big-btn amber" id="applyCfgBtn">저장하고 화면에 반영</button>
+      <hr>
+      <div class="field">
+        <span>이름 공개 방식</span>
+        <div class="seg wide" role="group" aria-label="이름 공개 방식">
+          <button type="button" class="seg-btn" id="setAnonBtn">🙈 익명으로 받기</button>
+          <button type="button" class="seg-btn" id="setOpenBtn">🙋 이름 표시 허용</button>
+        </div>
+        <p class="anon-note" id="setAnonNote"></p>
+      </div>
+      <hr>
+      <div class="field">
+        <span>새 라운드</span>
+        <p class="anon-note">후보는 그대로 두고 표만 모두 비워요. 지난 표는 되돌릴 수 없어요.</p>
+        <button type="button" class="big-btn ghost" id="resetAskBtn">🔄 새 라운드 시작</button>
+        <div class="confirm-box" id="resetConfirm" hidden>
+          <p><b>정말 새 라운드를 시작할까요?</b><br>지금까지 모인 <b id="resetCount">0</b>표가 모두 지워져요.</p>
+          <div class="confirm-actions">
+            <button type="button" class="ghost-btn" id="resetCancelBtn">취소</button>
+            <button type="button" class="big-btn danger" id="resetYesBtn">네, 표만 지우기</button>
+          </div>
+        </div>
+      </div>
+      <hr>
+      <div class="field">
+        <span>테스트용</span>
+        <p class="anon-note">이 기기의 투표 잠금을 풀어 다시 투표해 볼 수 있어요(진행자 확인용).</p>
+        <button type="button" class="mini-btn" id="unlockBtn">🔓 이 기기 투표 잠금 해제</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push(String(e.message || e.type)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection:' + String((e.reason && e.reason.message) || e.reason)); });
+
+  /* ══════════════════════════════════════════════════════════
+     1. 설정 상수
+     ══════════════════════════════════════════════════════════ */
+  var NTFY_BASE = 'https://ntfy.sh';
+  var NTFY_TOPIC = 'vrvote-9k3m7x2q8d';          // 추측 어려운 무작위 토픽명
+  var PUBLIC_URL = 'https://katej1h.github.io/party-vote-qrfx643c/';   // 배포 주소(QR에 이 주소를 인코딩)
+  var DEFAULT_TITLE = '오늘 밤 인기 1위는?';
+  var DEFAULT_CANDS = ['허업', '허진', '허완', '허단', '훈길', '상협', '현정', '민지', '재원', '유현', '이솔', '이솜', '민성', '다은'];
+  var COLORS = ['#F59E0B', '#0D9488', '#4338CA', '#0284C7', '#7C3AED', '#C2410C', '#4D7C0F', '#0E7490', '#6D28D9', '#B45309', '#047857', '#1D4ED8', '#9A3412', '#3F6212'];
+
+  var IS_TV = /(?:^|[?&])mode=tv(?:&|$)/.test(location.search);
+  var LS_DEV = 'vqr.device';
+  var LS_VOTE_PREFIX = 'vqr.vote.';
+
+  /* ══════════════════════════════════════════════════════════
+     2. QR 코드 인코더 (byte 모드 · ECC M · 버전 1~10, 순수 JS)
+     ══════════════════════════════════════════════════════════ */
+  var QR = (function () {
+    var EXP = new Array(512), LOG = new Array(256);
+    (function () {
+      var x = 1;
+      for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11D; }
+      for (var i2 = 255; i2 < 512; i2++) EXP[i2] = EXP[i2 - 255];
+    })();
+    function gmul(a, b) { if (a === 0 || b === 0) return 0; return EXP[LOG[a] + LOG[b]]; }
+    function rsGen(ec) {
+      var g = [1];
+      for (var i = 0; i < ec; i++) {
+        var ng = new Array(g.length + 1);
+        for (var k = 0; k < ng.length; k++) ng[k] = 0;
+        for (var j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= gmul(g[j], EXP[i]); }
+        g = ng;
+      }
+      return g;
+    }
+    function rsEncode(data, ec) {
+      var g = rsGen(ec);
+      var res = new Array(ec);
+      for (var i = 0; i < ec; i++) res[i] = 0;
+      for (var j = 0; j < data.length; j++) {
+        var factor = data[j] ^ res[0];
+        res.shift(); res.push(0);
+        if (factor !== 0) { for (var k = 0; k < ec; k++) res[k] ^= gmul(g[k + 1], factor); }
+      }
+      return res;
+    }
+    var VER = {
+      1: { ec: 10, blk: [[1, 16]] },
+      2: { ec: 16, blk: [[1, 28]] },
+      3: { ec: 26, blk: [[1, 44]] },
+      4: { ec: 18, blk: [[2, 32]] },
+      5: { ec: 24, blk: [[2, 43]] },
+      6: { ec: 16, blk: [[4, 27]] },
+      7: { ec: 18, blk: [[4, 31]] },
+      8: { ec: 22, blk: [[2, 38], [2, 39]] },
+      9: { ec: 22, blk: [[3, 36], [2, 37]] },
+      10: { ec: 26, blk: [[4, 43], [1, 44]] }
+    };
+    var ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+    var REM = { 1: 0, 2: 7, 3: 7, 4: 7, 5: 7, 6: 7, 7: 0, 8: 0, 9: 0, 10: 0 };
+    function dataCw(v) { var s = 0; VER[v].blk.forEach(function (b) { s += b[0] * b[1]; }); return s; }
+    function bchDigit(d) { var n = 0; while (d !== 0) { n++; d >>>= 1; } return n; }
+    function formatBits(mask) {
+      var data = (0 << 3) | mask; // ECC M = 00
+      var d = data << 10;
+      while (bchDigit(d) - bchDigit(0x537) >= 0) d ^= 0x537 << (bchDigit(d) - bchDigit(0x537));
+      return ((data << 10) | d) ^ 0x5412;
+    }
+    function versionBits(ver) {
+      var d = ver << 12;
+      while (bchDigit(d) - bchDigit(0x1F25) >= 0) d ^= 0x1F25 << (bchDigit(d) - bchDigit(0x1F25));
+      return (ver << 12) | d;
+    }
+    function maskFn(m, i, j) {
+      switch (m) {
+        case 0: return (i + j) % 2 === 0;
+        case 1: return i % 2 === 0;
+        case 2: return j % 3 === 0;
+        case 3: return (i + j) % 3 === 0;
+        case 4: return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+        case 5: return (i * j) % 2 + (i * j) % 3 === 0;
+        case 6: return ((i * j) % 2 + (i * j) % 3) % 2 === 0;
+        default: return ((i + j) % 2 + (i * j) % 3) % 2 === 0;
+      }
+    }
+    function buildCodewords(bytes, v) {
+      var bits = [];
+      function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+      push(4, 4);
+      push(bytes.length, v < 10 ? 8 : 16);
+      for (var i = 0; i < bytes.length; i++) push(bytes[i], 8);
+      var cap = dataCw(v) * 8;
+      if (bits.length > cap) return null;
+      var term = Math.min(4, cap - bits.length);
+      for (var t = 0; t < term; t++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+      var cw = [];
+      for (var p = 0; p < bits.length; p += 8) {
+        var b = 0;
+        for (var k = 0; k < 8; k++) b = (b << 1) | bits[p + k];
+        cw.push(b);
+      }
+      var pad = [0xEC, 0x11], pi = 0;
+      while (cw.length < cap / 8) { cw.push(pad[pi]); pi ^= 1; }
+      // 블록 분할 + RS ECC + 인터리브
+      var blocks = [], ecs = [], idx = 0;
+      VER[v].blk.forEach(function (spec) {
+        for (var c = 0; c < spec[0]; c++) {
+          var blk = cw.slice(idx, idx + spec[1]); idx += spec[1];
+          blocks.push(blk); ecs.push(rsEncode(blk, VER[v].ec));
+        }
+      });
+      var out = [], maxD = 0;
+      blocks.forEach(function (b2) { if (b2.length > maxD) maxD = b2.length; });
+      for (var d = 0; d < maxD; d++) for (var bi = 0; bi < blocks.length; bi++) if (d < blocks[bi].length) out.push(blocks[bi][d]);
+      for (var e = 0; e < VER[v].ec; e++) for (var bj = 0; bj < ecs.length; bj++) out.push(ecs[bj][e]);
+      return out;
+    }
+    function penalty(mat) {
+      var n = mat.length, score = 0, x, y, k;
+      for (y = 0; y < n; y++) {
+        var run = 1;
+        for (x = 1; x < n; x++) { if (mat[y][x] === mat[y][x - 1]) run++; else { if (run >= 5) score += 3 + run - 5; run = 1; } }
+        if (run >= 5) score += 3 + run - 5;
+      }
+      for (x = 0; x < n; x++) {
+        var run2 = 1;
+        for (y = 1; y < n; y++) { if (mat[y][x] === mat[y - 1][x]) run2++; else { if (run2 >= 5) score += 3 + run2 - 5; run2 = 1; } }
+        if (run2 >= 5) score += 3 + run2 - 5;
+      }
+      for (y = 0; y < n - 1; y++) for (x = 0; x < n - 1; x++) {
+        var c = mat[y][x];
+        if (c === mat[y][x + 1] && c === mat[y + 1][x] && c === mat[y + 1][x + 1]) score += 3;
+      }
+      var P1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], P2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+      function hit(get) {
+        var ok1 = true, ok2 = true;
+        for (var t = 0; t < 11; t++) { var v = get(t) ? 1 : 0; if (v !== P1[t]) ok1 = false; if (v !== P2[t]) ok2 = false; }
+        return ok1 || ok2;
+      }
+      for (y = 0; y < n; y++) for (x = 0; x <= n - 11; x++) { if (hit(function (t) { return mat[y][x + t]; })) score += 40; }
+      for (x = 0; x < n; x++) for (y = 0; y <= n - 11; y++) { if (hit(function (t) { return mat[y + t][x]; })) score += 40; }
+      var dark = 0;
+      for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (mat[y][x]) dark++;
+      score += Math.floor(Math.abs(dark * 100 / (n * n) - 50) / 5) * 10;
+      return score;
+    }
+    function encode(text) {
+      var bytes = [];
+      if (window.TextEncoder) { bytes = Array.prototype.slice.call(new TextEncoder().encode(text)); }
+      else { for (var s = 0; s < text.length; s++) bytes.push(text.charCodeAt(s) & 0xFF); }
+      var version = 0;
+      for (var v = 1; v <= 10; v++) {
+        var overhead = 4 + (v < 10 ? 8 : 16);
+        if (overhead + bytes.length * 8 <= dataCw(v) * 8) { version = v; break; }
+      }
+      if (!version) throw new Error('QR text too long');
+      var cw = buildCodewords(bytes, version);
+      var size = 17 + version * 4;
+      var mods = [], isFn = [];
+      for (var y = 0; y < size; y++) {
+        mods.push(new Array(size)); isFn.push(new Array(size));
+        for (var x = 0; x < size; x++) { mods[y][x] = false; isFn[y][x] = false; }
+      }
+      function setFn(yy, xx, val) { if (yy >= 0 && yy < size && xx >= 0 && xx < size) { mods[yy][xx] = !!val; isFn[yy][xx] = true; } }
+      function probe(r0, c0) {
+        for (var r = -1; r <= 7; r++) for (var c = -1; c <= 7; c++) {
+          var yy = r0 + r, xx = c0 + c;
+          if (yy < 0 || yy >= size || xx < 0 || xx >= size) continue;
+          var dark = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+          setFn(yy, xx, dark);
+        }
+      }
+      probe(0, 0); probe(0, size - 7); probe(size - 7, 0);
+      for (var t = 8; t < size - 8; t++) { setFn(6, t, t % 2 === 0); setFn(t, 6, t % 2 === 0); }
+      var pos = ALIGN[version];
+      for (var a = 0; a < pos.length; a++) for (var b = 0; b < pos.length; b++) {
+        var cy = pos[a], cx = pos[b];
+        if (isFn[cy][cx]) continue;
+        for (var r2 = -2; r2 <= 2; r2++) for (var c2 = -2; c2 <= 2; c2++) setFn(cy + r2, cx + c2, Math.max(Math.abs(r2), Math.abs(c2)) !== 1);
+      }
+      // 포맷 정보 자리
+      for (var k1 = 0; k1 <= 8; k1++) { if (k1 !== 6) { setFn(8, k1, false); setFn(k1, 8, false); } }
+      for (var k2 = 0; k2 < 8; k2++) { setFn(8, size - 1 - k2, false); setFn(size - 1 - k2, 8, false); }
+      setFn(size - 8, 8, true); // 검은 고정 모듈
+      if (version >= 7) {
+        for (var k3 = 0; k3 < 6; k3++) for (var k4 = 0; k4 < 3; k4++) { setFn(k3, size - 11 + k4, false); setFn(size - 11 + k4, k3, false); }
+      }
+      // 데이터 배치
+      var byteIdx = 0, bitIn = 7, inc = -1, row = size - 1;
+      for (var col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col = 5;
+        while (true) {
+          for (var cc = 0; cc < 2; cc++) {
+            var xx2 = col - cc;
+            if (!isFn[row][xx2]) {
+              var darkBit = false;
+              if (byteIdx < cw.length) darkBit = ((cw[byteIdx] >>> bitIn) & 1) === 1;
+              mods[row][xx2] = darkBit;
+              bitIn--; if (bitIn === -1) { byteIdx++; bitIn = 7; }
+            }
+          }
+          row += inc;
+          if (row < 0 || row >= size) { row -= inc; inc = -inc; break; }
+        }
+      }
+      // 마스크 8종 평가 → 최선 선택
+      var best = null, bestScore = Infinity, bestMask = 0;
+      for (var mk = 0; mk < 8; mk++) {
+        var cand = [];
+        for (var my2 = 0; my2 < size; my2++) {
+          cand.push(new Array(size));
+          for (var mx2 = 0; mx2 < size; mx2++) cand[my2][mx2] = isFn[my2][mx2] ? mods[my2][mx2] : (mods[my2][mx2] !== maskFn(mk, my2, mx2));
+        }
+        var fbits = formatBits(mk);
+        for (var fi = 0; fi < 15; fi++) {
+          var fmod = ((fbits >> fi) & 1) === 1;
+          if (fi < 6) cand[fi][8] = fmod; else if (fi < 8) cand[fi + 1][8] = fmod; else cand[size - 15 + fi][8] = fmod;
+          if (fi < 8) cand[8][size - fi - 1] = fmod; else if (fi < 9) cand[8][7] = fmod; else cand[8][15 - fi - 1] = fmod;
+        }
+        cand[size - 8][8] = true;
+        if (version >= 7) {
+          var vbits = versionBits(version);
+          for (var vi = 0; vi < 18; vi++) {
+            var vmod = ((vbits >> vi) & 1) === 1;
+            cand[Math.floor(vi / 3)][vi % 3 + size - 11] = vmod;
+            cand[vi % 3 + size - 11][Math.floor(vi / 3)] = vmod;
+          }
+        }
+        var sc = penalty(cand);
+        if (sc < bestScore) { bestScore = sc; best = cand; bestMask = mk; }
+      }
+      return { size: size, modules: best, mask: bestMask, version: version };
+    }
+    function toSvg(text) {
+      var q = QR.encode(text), m = q.modules, n = m.size + 8, path = '';
+      for (var y = 0; y < m.size; y++) {
+        var x = 0;
+        while (x < m.size) {
+          if (m[y][x]) {
+            var s = x; while (x < m.size && m[y][x]) x++;
+            path += 'M' + (s + 4) + ' ' + (y + 4) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z';
+          } else x++;
+        }
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="투표 페이지 QR 코드">' +
+        '<rect width="' + n + '" height="' + n + '" fill="#ffffff"/><path d="' + path + '" fill="#111827"/></svg>';
+    }
+    return { encode: encode, toSvg: toSvg };
+  })();
+
+  /* ══════════════════════════════════════════════════════════
+     3. 실시간 동기화 (ntfy.sh 공개 토픽)
+     ══════════════════════════════════════════════════════════ */
+  var NET = { seen: {}, lastTime: 0, votes: {}, dead: {}, cfg: null, es: null, live: false, loaded: false, qrText: '' };
+
+  function publish(obj) {
+    obj.ts = Date.now();
+    if (obj.k === 'cfg' && !obj.rev) obj.rev = obj.ts;
+    return fetch(NTFY_BASE + '/' + NTFY_TOPIC, { method: 'POST', body: JSON.stringify(obj) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json().catch(function () { return null; }); });
+  }
+
+  function handleRaw(msg) {
+    if (!msg || !msg.id || NET.seen[msg.id]) return;
+    NET.seen[msg.id] = 1;
+    if (msg.time && msg.time > NET.lastTime) NET.lastTime = msg.time;
+    if (msg.event && msg.event !== 'message') return;
+    var o;
+    try { o = JSON.parse(msg.message); } catch (e) { return; }
+    if (!o || !o.k) return;
+    if (o.k === 'cfg') {
+      if (!NET.cfg || (o.rev || 0) > (NET.cfg.rev || 0)) { NET.cfg = o; renderAll(); }
+    } else if (o.k === 'v') {
+      if (o.by && o.c) {
+        var ts = o.ts || msg.time || 0;
+        if (ts >= (NET.dead[o.by] || 0)) { NET.votes[o.by] = { c: o.c, n: o.n || '', rid: o.rid, ts: ts }; renderAll(); }
+      }
+    } else if (o.k === 'x') {
+      if (o.by) { NET.dead[o.by] = o.ts || msg.time || 0; if (NET.votes[o.by]) delete NET.votes[o.by]; renderAll(); }
+    }
+  }
+
+  function consumeText(txt) {
+    if (!txt) return;
+    txt.split('\n').forEach(function (line) {
+      if (!line.trim()) return;
+      try { handleRaw(JSON.parse(line)); } catch (e) {}
+    });
+  }
+
+  function setLive(state) {
+    NET.live = state === 'on';
+    var dot = document.getElementById('liveDot');
+    if (!dot) return;
+    if (state === 'on') { dot.className = 'live on'; dot.textContent = '● 실시간 연결됨'; }
+    else if (state === 'mid') { dot.className = 'live mid'; dot.textContent = '○ 연결 중…'; }
+    else { dot.className = 'live off'; dot.textContent = '↻ 다시 연결 중…'; }
+  }
+
+  function catchUp() {
+    var since = NET.lastTime ? String(NET.lastTime) : 'all';
+    return fetch(NTFY_BASE + '/' + NTFY_TOPIC + '/json?poll=1&since=' + encodeURIComponent(since))
+      .then(function (r) { return r.text(); })
+      .then(consumeText)
+      .catch(function () {});
+  }
+
+  function connectSSE() {
+    if (!window.EventSource) return;
+    var since = NET.lastTime ? String(NET.lastTime) : 'all';
+    var es = new EventSource(NTFY_BASE + '/' + NTFY_TOPIC + '/sse?since=' + encodeURIComponent(since));
+    NET.es = es;
+    es.onopen = function () { setLive('on'); };
+    es.onmessage = function (ev) { try { handleRaw(JSON.parse(ev.data)); } catch (e) {} };
+    es.onerror = function () { setLive('off'); };
+  }
+
+  setInterval(function () { if (!NET.live && NET.loaded) catchUp(); }, 12000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && NET.loaded) catchUp(); });
+
+  /* ══════════════════════════════════════════════════════════
+     4. 상태 · 도우미
+     ══════════════════════════════════════════════════════════ */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  function getDeviceId() {
+    var id = '';
+    try { id = localStorage.getItem(LS_DEV) || ''; } catch (e) {}
+    if (!id) {
+      id = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      try { localStorage.setItem(LS_DEV, id); } catch (e) {}
+    }
+    return id;
+  }
+
+  function defaultCfg() {
+    var now = Date.now();
+    var cands = DEFAULT_CANDS.map(function (n, i) { return { id: 'c' + (i + 1), n: n }; });
+    return { k: 'cfg', rev: now, rid: now, round: 1, title: DEFAULT_TITLE, cands: cands, anon: true, expected: DEFAULT_CANDS.length, ts: now };
+  }
+  var FALLBACK = defaultCfg();
+  FALLBACK.rid = null; FALLBACK.rev = 0;
+  function cfg() { return NET.cfg || FALLBACK; }
+
+  function myVote() {
+    var c = cfg();
+    if (!c.rid || !NET.cfg) return null;
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_VOTE_PREFIX + c.rid) || 'null');
+      return (o && o.c) ? o : null;
+    } catch (e) { return null; }
+  }
+  function saveMyVote(v) { try { localStorage.setItem(LS_VOTE_PREFIX + cfg().rid, JSON.stringify(v)); } catch (e) {} }
+
+  function tally() {
+    var c = cfg();
+    var counts = {}, names = {};
+    c.cands.forEach(function (cd) { counts[cd.id] = 0; names[cd.id] = []; });
+    var total = 0;
+    Object.keys(NET.votes).forEach(function (by) {
+      var v = NET.votes[by];
+      if (!v || v.rid !== c.rid) return;
+      if (counts[v.c] == null) return;
+      counts[v.c]++; total++;
+      if (v.n) names[v.c].push(v.n);
+    });
+    var rows = c.cands.map(function (cd, i) {
+      return { id: cd.id, n: cd.n, count: counts[cd.id], names: names[cd.id], color: COLORS[i % COLORS.length], idx: i };
+    });
+    var sorted = rows.slice().sort(function (a, b) { return b.count - a.count || a.idx - b.idx; });
+    var max = 1;
+    sorted.forEach(function (r) { if (r.count > max) max = r.count; });
+    var top = (sorted.length && sorted[0].count > 0) ? sorted.filter(function (r) { return r.count === sorted[0].count; }) : [];
+    return { rows: sorted, byId: rows, total: total, max: max, top: top };
+  }
+
+  function shareUrl() {
+    if (PUBLIC_URL) return PUBLIC_URL;
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete('mode');
+      u.hash = '';
+      return u.toString();
+    } catch (e) { return location.href; }
+  }
+
+  var ST = { choice: null, nameMode: 'anon', view: 'vote', sending: false };
+
+  /* ══════════════════════════════════════════════════════════
+     5. 그리기 — 참가자
+     ══════════════════════════════════════════════════════════ */
+  function showView(id) {
+    ['voteView', 'resultView', 'tvView'].forEach(function (v) { $(v).hidden = (v !== id); });
+  }
+
+  function renderLive() {
+    if (!NET.loaded) setLive('mid');
+    else setLive(NET.live ? 'on' : 'off');
+  }
+
+  function renderVote() {
+    var c = cfg();
+    $('roundTag').textContent = (c.round || 1) + '라운드 · 1인 1표' + (NET.cfg ? '' : ' · 대기 중');
+    $('topicTitle').textContent = c.title || DEFAULT_TITLE;
+
+    // 익명/이름 토글
+    var anonRow = $('anonRow');
+    var anonBtn = $('anonBtn'), nameBtn = $('nameBtn'), nameInput = $('nameInput'), note = $('anonNote');
+    if (c.anon) {
+      anonRow.hidden = false;
+      $('anonRow').querySelector('.seg').hidden = true;
+      nameInput.hidden = true;
+      note.textContent = '익명 투표예요 — 누가 골랐는지는 아무도 몰라요';
+    } else {
+      anonRow.hidden = false;
+      $('anonRow').querySelector('.seg').hidden = false;
+      anonBtn.classList.toggle('active', ST.nameMode === 'anon');
+      nameBtn.classList.toggle('active', ST.nameMode === 'name');
+      nameInput.hidden = (ST.nameMode !== 'name');
+      note.textContent = (ST.nameMode === 'name') ? '결과 막대에 내 이름이 함께 보여요' : '누가 골랐는지는 아무도 몰라요';
+    }
+    if (!nameInput.value) { try { nameInput.value = sessionStorage.getItem('vqr.name') || ''; } catch (e) {} }
+
+    // 후보 버튼
+    var grid = $('candGrid');
+    var sig = c.cands.map(function (x) { return x.id + ':' + x.n; }).join('|') + '#' + (ST.choice || '');
+    if (grid.dataset.sig !== sig) {
+      grid.dataset.sig = sig;
+      grid.textContent = '';
+      c.cands.forEach(function (cd) {
+        var b = el('button', 'cand' + (ST.choice === cd.id ? ' sel' : ''), cd.n);
+        b.type = 'button';
+        b.dataset.cid = cd.id;
+        b.setAttribute('aria-pressed', ST.choice === cd.id ? 'true' : 'false');
+        b.disabled = !NET.cfg;
+        b.addEventListener('click', function () {
+          ST.choice = cd.id;
+          renderVote(); renderResult();
+        });
+        grid.appendChild(b);
+      });
+    }
+    $('waitBox').hidden = !!NET.cfg;
+    updateVoteBar();
+  }
+
+  function updateVoteBar() {
+    var btn = $('voteSubmitBtn');
+    var c = cfg();
+    var chosen = null;
+    c.cands.forEach(function (cd) { if (cd.id === ST.choice) chosen = cd.n; });
+    if (!NET.cfg) { btn.disabled = true; btn.textContent = '진행자 화면을 기다리는 중…'; return; }
+    if (ST.sending) { btn.disabled = true; btn.textContent = '보내는 중…'; return; }
+    if (!chosen) { btn.disabled = true; btn.textContent = '이름을 먼저 골라 주세요'; return; }
+    btn.disabled = false;
+    btn.textContent = '✓ ' + chosen + '에게 투표하기';
+  }
+
+  function renderResult() {
+    var c = cfg();
+    var t = tally();
+    var my = myVote();
+    $('resRoundTag').textContent = (c.round || 1) + '라운드 · 실시간 결과';
+    $('resTitle').textContent = c.title || DEFAULT_TITLE;
+    $('resTotal').textContent = t.total;
+    $('resExpected').textContent = c.expected || c.cands.length;
+
+    // 1위 배너
+    var wb = $('winBanner');
+    if (t.top.length) {
+      var label = t.top.length === 1 ? ('👑 1위 ' + t.top[0].n + ' · ' + t.top[0].count + '표!') : ('🤝 공동 1위 ' + t.top.map(function (r) { return r.n; }).join(' · ') + ' · ' + t.top[0].count + '표!');
+      if (wb.textContent !== label) { wb.textContent = label; }
+      wb.hidden = false;
+    } else { wb.hidden = true; wb.textContent = ''; }
+
+    // 내 표 칩
+    var chip = $('myVoteChip');
+    if (my) {
+      var mine = null, myColor = 'var(--amber)';
+      t.byId.forEach(function (r) { if (r.id === my.c) { mine = r; myColor = r.color; } });
+      chip.textContent = '';
+      chip.appendChild(el('span', 'dot'));
+      chip.firstChild.style.background = myColor;
+      chip.appendChild(el('span', '', '내 표: ' + (mine ? mine.n : '알 수 없음') + (my.n ? ' (' + my.n + ')' : ' · 익명')));
+      chip.hidden = false;
+    } else { chip.hidden = true; }
+
+    // 막대그래프
+    var bars = $('resBars');
+    bars.textContent = '';
+    t.rows.forEach(function (r, i) {
+      var row = el('div', 'res-row' + (r.count > 0 && r.count === t.max ? ' top' : ''));
+      row.dataset.cid = r.id;
+      row.appendChild(el('span', 'res-rank', (r.count > 0 && r.count === t.max) ? '👑' : String(i + 1)));
+      row.appendChild(el('span', 'res-name', r.n));
+      var track = el('div', 'res-track');
+      var fill = el('div', 'res-fill');
+      fill.style.setProperty('--c', r.color);
+      fill.style.width = (r.count > 0 ? Math.max(6, Math.round(r.count / t.max * 100)) : 0) + '%';
+      track.appendChild(fill);
+      row.appendChild(track);
+      row.appendChild(el('span', 'res-cnt', r.count + '표'));
+      bars.appendChild(row);
+      if (r.names.length) {
+        var nb = el('div', 'res-names');
+        r.names.forEach(function (nm) { nb.appendChild(el('span', '', nm)); });
+        bars.appendChild(nb);
+      }
+    });
+
+    $('backVoteBtn').hidden = !!my;
+  }
+
+  function renderTV() {
+    var c = cfg();
+    var t = tally();
+    $('tvRound').textContent = (c.round || 1) + '라운드 · ' + (c.anon ? '익명 투표' : '이름 표시 허용');
+    $('tvTopic').textContent = c.title || DEFAULT_TITLE;
+    $('tvTotal').textContent = t.total;
+    $('tvExpected').textContent = c.expected || c.cands.length;
+
+    var url = shareUrl();
+    if (NET.qrText !== url) {
+      NET.qrText = url;
+      try { $('tvQr').innerHTML = QR.toSvg(url); } catch (e) { $('tvQr').textContent = 'QR 생성 오류: ' + e.message; }
+      $('tvUrl').textContent = url.replace(/^https?:\/\//, '');
+    }
+    var toVote = $('tvToVote');
+    if (toVote.getAttribute('href') !== url) toVote.setAttribute('href', url);
+
+    var win = $('tvWin');
+    if (t.top.length) {
+      var label = t.top.length === 1 ? ('👑 1위 ' + t.top[0].n + ' · ' + t.top[0].count + '표!') : ('🤝 공동 1위 ' + t.top.map(function (r) { return r.n; }).join(' · ') + ' · ' + t.top[0].count + '표!');
+      win.textContent = label;
+      win.hidden = false;
+    } else { win.hidden = true; win.textContent = ''; }
+
+    var bars = $('tvBars');
+    bars.textContent = '';
+    t.rows.forEach(function (r, i) {
+      var row = el('div', 'tv-row' + (r.count > 0 && r.count === t.max ? ' win' : ''));
+      row.dataset.cid = r.id;
+      row.appendChild(el('span', 'tv-rank', (r.count > 0 && r.count === t.max) ? '👑' : String(i + 1)));
+      row.appendChild(el('span', 'tv-name', r.n));
+      var track = el('div', 'tv-track');
+      var fill = el('div', 'tv-fill');
+      fill.style.setProperty('--c', r.color);
+      fill.style.width = (r.count > 0 ? Math.max(4, Math.round(r.count / t.max * 100)) : 0) + '%';
+      track.appendChild(fill);
+      row.appendChild(track);
+      row.appendChild(el('span', 'tv-cnt', r.count + '표'));
+      bars.appendChild(row);
+      if (r.names.length) {
+        var nb = el('div', 'tv-names');
+        r.names.forEach(function (nm) { nb.appendChild(el('span', '', nm)); });
+        bars.appendChild(nb);
+      }
+    });
+    $('tvEmpty').hidden = t.total > 0;
+  }
+
+  function syncView() {
+    if (IS_TV) { showView('tvView'); return; }
+    var my = myVote();
+    if (my) ST.view = 'result';
+    showView(ST.view === 'result' ? 'resultView' : 'voteView');
+  }
+
+  function renderAll() {
+    renderLive();
+    if (IS_TV) { renderTV(); syncView(); }
+    else { renderVote(); renderResult(); syncView(); }
+    if (!$('settingsMask').hidden) renderAnonButtons();
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     6. 참가자 동작
+     ══════════════════════════════════════════════════════════ */
+  function pickNameMode(mode) {
+    ST.nameMode = mode;
+    renderVote();
+  }
+
+  function submitVote() {
+    if (!NET.cfg) { toast('진행자 화면(TV)이 아직 열리지 않았어요'); return; }
+    if (!ST.choice || ST.sending) return;
+    var c = cfg();
+    var nm = '';
+    if (!c.anon && ST.nameMode === 'name') {
+      nm = ($('nameInput').value || '').trim().slice(0, 10);
+      if (!nm) { toast('표시할 이름을 적어 주세요'); $('nameInput').focus(); return; }
+      try { sessionStorage.setItem('vqr.name', nm); } catch (e) {}
+    }
+    var myDev = getDeviceId();
+    ST.sending = true; updateVoteBar();
+    publish({ k: 'v', rid: c.rid, by: myDev, c: ST.choice, n: nm }).then(function (resp) {
+      ST.sending = false;
+      if (resp && resp.id) handleRaw(resp);
+      saveMyVote({ by: myDev, c: ST.choice, n: nm, rid: c.rid });
+      ST.view = 'result';
+      renderAll();
+      toast('투표 완료! 결과가 실시간으로 바뀌어요 🎉');
+    }).catch(function () {
+      ST.sending = false; updateVoteBar();
+      toast('전송이 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요');
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     7. 진행자(TV) 설정
+     ══════════════════════════════════════════════════════════ */
+  function publishCfg(mut) {
+    var cur = cfg();
+    var next = {};
+    Object.keys(cur).forEach(function (k) { next[k] = cur[k]; });
+    Object.keys(mut).forEach(function (k) { next[k] = mut[k]; });
+    next.k = 'cfg';
+    next.ts = Date.now();
+    next.rev = next.ts;
+    publish(next).then(function (resp) {
+      if (resp && resp.id) handleRaw(resp);
+      else { NET.cfg = next; renderAll(); }
+    }).catch(function () {
+      toast('저장이 안 됐어요. 인터넷을 확인해 주세요');
+    });
+  }
+
+  function hostBoot() {
+    if (NET.cfg) return;
+    var d = defaultCfg();
+    publish(d).then(function (resp) {
+      if (resp && resp.id) handleRaw(resp);
+      else { NET.cfg = d; renderAll(); }
+    }).catch(function () { toast('진행자 설정을 올리지 못했어요. 인터넷을 확인해 주세요'); });
+  }
+
+  var draft = null;
+  function openSettings() {
+    var c = cfg();
+    draft = c.cands.map(function (cd) { return { id: cd.id, n: cd.n }; });
+    $('setTitle').value = c.title || DEFAULT_TITLE;
+    $('setExpected').value = c.expected || c.cands.length;
+    renderCandEditor();
+    renderAnonButtons();
+    $('resetConfirm').hidden = true;
+    $('resetAskBtn').hidden = false;
+    $('settingsMask').hidden = false;
+  }
+  function closeSettings() { $('settingsMask').hidden = true; draft = null; }
+
+  function renderCandEditor() {
+    var box = $('setCands');
+    box.textContent = '';
+    draft.forEach(function (cd, i) {
+      var row = el('div', 'set-cand');
+      var inp = el('input', 'text-input');
+      inp.type = 'text'; inp.maxLength = 14; inp.value = cd.n; inp.placeholder = '후보 이름'; inp.setAttribute('aria-label', (i + 1) + '번 후보 이름');
+      inp.addEventListener('input', function () { cd.n = inp.value; });
+      var del = el('button', 'del-btn', '✕');
+      del.type = 'button'; del.setAttribute('aria-label', (cd.n || '후보') + ' 지우기');
+      del.addEventListener('click', function () {
+        draft.splice(draft.indexOf(cd), 1);
+        renderCandEditor();
+      });
+      row.appendChild(inp); row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+
+  function renderAnonButtons() {
+    var c = cfg();
+    $('setAnonBtn').classList.toggle('active', !!c.anon);
+    $('setOpenBtn').classList.toggle('active', !c.anon);
+    $('setAnonNote').textContent = c.anon
+      ? '지금은 익명 투표만 받아요. 결과에는 표 수만 보여요.'
+      : '지금은 투표하는 사람이 자기 이름을 표시할 수 있어요. 결과 막대에 이름이 보여요.';
+  }
+
+  function applyCfg() {
+    var title = ($('setTitle').value || '').trim().slice(0, 40) || DEFAULT_TITLE;
+    var expected = parseInt($('setExpected').value, 10);
+    if (!expected || expected < 1) expected = cfg().expected || 14;
+    if (expected > 99) expected = 99;
+    var seenIds = {};
+    var cands = [];
+    var nextCid = Date.now() % 100000;
+    draft.forEach(function (cd) {
+      var nm = String(cd.n || '').trim().slice(0, 14);
+      if (!nm) return;
+      var id = cd.id;
+      if (!id || seenIds[id]) id = 'c' + (nextCid++) + 'x';
+      seenIds[id] = 1;
+      cands.push({ id: id, n: nm });
+    });
+    if (cands.length < 2) { toast('후보를 2개 이상 남겨 주세요'); return; }
+    if (cands.length > 24) { toast('후보는 24개까지 넣을 수 있어요'); return; }
+    publishCfg({ title: title, expected: expected, cands: cands });
+    closeSettings();
+    toast('반영했어요 ✓');
+  }
+
+  function resetRound() {
+    var c = cfg();
+    publishCfg({ rid: Date.now(), round: (c.round || 1) + 1 });
+    $('resetConfirm').hidden = true;
+    $('resetAskBtn').hidden = false;
+    closeSettings();
+    toast('🔄 ' + ((c.round || 1) + 1) + '라운드 시작! 표를 새로 받아요');
+  }
+
+  function unlockDevice() {
+    var c = cfg();
+    if (c.rid) { try { localStorage.removeItem(LS_VOTE_PREFIX + c.rid); } catch (e) {} }
+    publish({ k: 'x', by: getDeviceId() }).then(function (resp) { if (resp && resp.id) handleRaw(resp); }).catch(function () {});
+    toast('🔓 이 기기의 투표 잠금을 풀었어요. 참가자 화면에서 다시 투표해 보세요');
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     8. 이벤트 연결 · 시작
+     ══════════════════════════════════════════════════════════ */
+  function bind() {
+    if (IS_TV) {
+      document.body.classList.add('tv');
+      $('switchLink').hidden = true;
+    } else {
+      $('switchLink').setAttribute('href', '?mode=tv');
+    }
+
+    $('anonBtn').addEventListener('click', function () { pickNameMode('anon'); });
+    $('nameBtn').addEventListener('click', function () { pickNameMode('name'); });
+    $('voteSubmitBtn').addEventListener('click', submitVote);
+    $('peekBtn').addEventListener('click', function () { ST.view = 'result'; syncView(); });
+    $('backVoteBtn').addEventListener('click', function () { ST.view = 'vote'; syncView(); });
+
+    $('openSettings').addEventListener('click', openSettings);
+    $('closeSettings').addEventListener('click', closeSettings);
+    $('settingsMask').addEventListener('click', function (ev) { if (ev.target === $('settingsMask')) closeSettings(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('settingsMask').hidden) closeSettings(); });
+    $('addCandBtn').addEventListener('click', function () {
+      if (draft.length >= 24) { toast('후보는 24개까지 넣을 수 있어요'); return; }
+      draft.push({ id: '', n: '' });
+      renderCandEditor();
+      var inputs = $('setCands').querySelectorAll('input');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+    $('applyCfgBtn').addEventListener('click', applyCfg);
+    $('setAnonBtn').addEventListener('click', function () { publishCfg({ anon: true }); toast('이제 익명으로 받아요'); });
+    $('setOpenBtn').addEventListener('click', function () { publishCfg({ anon: false }); toast('이제 이름 표시를 허용해요'); });
+    $('resetAskBtn').addEventListener('click', function () {
+      $('resetCount').textContent = tally().total;
+      $('resetConfirm').hidden = false;
+      $('resetAskBtn').hidden = true;
+    });
+    $('resetCancelBtn').addEventListener('click', function () { $('resetConfirm').hidden = true; $('resetAskBtn').hidden = false; });
+    $('resetYesBtn').addEventListener('click', resetRound);
+    $('unlockBtn').addEventListener('click', unlockDevice);
+  }
+
+  function start() {
+    bind();
+    ST.view = 'vote';
+    renderAll();
+    // 1) 캐시된 메시지 받아오기 → 2) 실시간 SSE 연결 → 3) TV면 설정 없을 때 기본값 발행
+    fetch(NTFY_BASE + '/' + NTFY_TOPIC + '/json?poll=1&since=all')
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(consumeText)
+      .catch(function () {})
+      .then(function () {
+        NET.loaded = true;
+        connectSSE();
+        if (IS_TV) hostBoot();
+        renderAll();
+      });
+  }
+
+  // 테스트·디버그용 훅
+  window.__voteApp = { QR: QR, NET: NET, cfg: cfg, tally: tally, publish: publish, handleRaw: handleRaw, shareUrl: shareUrl };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>
