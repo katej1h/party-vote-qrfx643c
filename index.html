@@ -159,8 +159,10 @@ body.tv .big-btn { color: #231A00; }
 
 /* ── 결과 화면(참가자) ─────────────────────── */
 .res-head { padding: 8px 2px 2px; }
-.total-chip { display: inline-flex; align-items: baseline; gap: 2px; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); font-weight: 800; font-size: 15px; }
+.total-chip { display: inline-flex; align-items: baseline; gap: 2px; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); font-weight: 800; font-size: 15px; max-width: 100%; flex-wrap: wrap; }
 .total-chip b { font-size: 22px; font-family: 'Jua', sans-serif; color: var(--amber-d); margin-right: 2px; }
+.total-chip .tc-people { font-size: 13px; font-weight: 700; color: var(--ink2); margin-left: 5px; white-space: nowrap; }
+.total-chip .tc-people b { font-size: 16px; color: var(--ink); margin: 0 1px; }
 .win-banner {
   margin-top: 12px; padding: 14px 16px; border-radius: 18px;
   background: linear-gradient(120deg, #FFD45E, #FFB627);
@@ -178,9 +180,11 @@ body.tv .big-btn { color: #231A00; }
 }
 .done-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 25px; line-height: 1.2; color: var(--ink); }
 .done-sub { font-size: 14.5px; color: var(--ink2); }
-.sent-chip { align-self: flex-start; display: inline-block; padding: 5px 13px; border-radius: 999px; background: var(--chip); border: 1.5px solid var(--amber); font-weight: 800; font-size: 14.5px; }
+.sent-chip { align-self: flex-start; display: inline-block; padding: 5px 13px; border-radius: 999px; background: var(--chip); border: 1.5px solid var(--amber); font-weight: 800; font-size: 14.5px; word-break: keep-all; }
 .sent-chip b { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 21px; color: var(--amber-d); margin: 0 2px; }
-.sent-note { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--chip); border: 1.5px dashed var(--amber); font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+.sent-note { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--chip); border: 1.5px dashed var(--amber); font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--ink); word-break: keep-all; }
+.done-sub { font-size: 14.5px; color: var(--ink2); word-break: keep-all; }
+.sub .nw { white-space: nowrap; }
 
 .res-bars { margin-top: 12px; }
 .res-row {
@@ -214,8 +218,11 @@ body.tv .top { display: none; }
 .tv-title-wrap { flex: 1 1 320px; min-width: 0; }
 .tv-round { font-size: 14px; font-weight: 800; color: var(--amber); letter-spacing: .5px; }
 .tv-topic { font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; color: var(--ink); overflow-wrap: anywhere; }
-.tv-total { display: flex; align-items: baseline; gap: 4px; padding: 8px 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); font-size: 17px; font-weight: 800; white-space: nowrap; }
+.tv-total { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 6px 16px 7px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); font-size: 17px; font-weight: 800; white-space: nowrap; line-height: 1.12; }
+.tv-total-main { display: flex; align-items: baseline; gap: 4px; }
 .tv-total b { font-family: 'Jua', sans-serif; font-size: 32px; color: var(--amber); line-height: 1; }
+.tv-total-sub { font-size: 15px; font-weight: 700; color: var(--ink2); }
+.tv-total-sub b { font-family: 'Pretendard', sans-serif; font-size: 15px; font-weight: 800; color: var(--ink); }
 .tv-actions { display: flex; gap: 8px; align-items: center; }
 .tv-win {
   margin-top: 8px; padding: 8px 20px; border-radius: 18px;
@@ -268,6 +275,7 @@ body.tv .top { display: none; }
   background: #1F2437; color: #FFF7E8; font-weight: 700; font-size: 14.5px; text-align: center;
   box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
   animation: toastIn .25s ease;
+  word-break: keep-all;
 }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 </style>
@@ -285,9 +293,9 @@ body.tv .top { display: none; }
   <!-- ① 참가자 투표 화면 -->
   <section id="voteView" class="view vote-view" aria-label="투표하기">
     <div class="hero">
-      <p class="kicker" id="roundTag">1라운드 · 같은 폰으로 이어서 투표 가능</p>
+      <p class="kicker" id="roundTag">1라운드 · 1인 2표 (서로 다른 2명)</p>
       <h1 class="topic" id="topicTitle">오늘 밤 인기 1위는?</h1>
-      <p class="sub" id="voteSub">이름을 누르고 아래 <b>투표하기</b>를 눌러 주세요</p>
+      <p class="sub" id="voteSub">이름 <b>2명</b>을 골라 아래 <b>투표하기</b>를 눌러 주세요</p>
       <p class="sent-note" id="voteSentNote" hidden></p>
     </div>
     <div id="anonRow" class="anon-row">
@@ -301,7 +309,7 @@ body.tv .top { display: none; }
     <div id="candGrid" class="cand-grid" role="group" aria-label="후보 고르기"></div>
     <p id="waitBox" class="wait" hidden>⏳ 진행자 화면(TV)이 열리면 바로 투표할 수 있어요…</p>
     <div class="vote-bar" id="voteBar">
-      <button type="button" class="big-btn" id="voteSubmitBtn" disabled>이름을 먼저 골라 주세요</button>
+      <button type="button" class="big-btn" id="voteSubmitBtn" disabled>2명을 골라 주세요 (0/2)</button>
     </div>
     <p class="see-link"><button type="button" class="link-btn" id="peekBtn">📊 실시간 결과 먼저 보기</button></p>
   </section>
@@ -311,7 +319,7 @@ body.tv .top { display: none; }
     <div class="res-head">
       <p class="kicker" id="resRoundTag">1라운드</p>
       <h1 class="topic small" id="resTitle">오늘 밤 인기 1위는?</h1>
-      <div class="total-chip"><b id="resTotal">0</b><span>/</span><span id="resExpected">14</span><span>명 투표</span></div>
+      <div class="total-chip"><b id="resTotal">0</b><span>/ <span id="resExpectedVotes">28</span>표</span><span class="tc-people">· <b id="resPeople">0</b> / <span id="resExpected">14</span>명 참여</span></div>
     </div>
     <div id="doneCard" class="done-card" hidden>
       <p class="done-title">✅ 투표 완료!</p>
@@ -337,10 +345,13 @@ body.tv .top { display: none; }
     <div class="tv-main">
       <div class="tv-head">
         <div class="tv-title-wrap">
-          <p class="tv-round" id="tvRound">1라운드</p>
+          <p class="tv-round" id="tvRound">1라운드 · 1인 2표 (서로 다른 2명) · 익명 투표</p>
           <h1 class="tv-topic" id="tvTopic">오늘 밤 인기 1위는?</h1>
         </div>
-        <div class="tv-total"><b id="tvTotal">0</b><span>/ <span id="tvExpected">14</span>명 투표</span></div>
+        <div class="tv-total">
+          <span class="tv-total-main"><b id="tvTotal">0</b><span>/ <span id="tvExpectedVotes">28</span>표</span></span>
+          <span class="tv-total-sub"><b id="tvPeople">0</b> / <span id="tvExpected">14</span>명 참여</span>
+        </div>
         <div class="tv-actions">
           <button type="button" class="pill dark" id="openSettings">⚙️ 설정</button>
           <a class="pill dark" id="tvToVote" href="./">📱 참가자 화면</a>
@@ -367,12 +378,22 @@ body.tv .top { display: none; }
       <label class="field"><span>참가 인원 (분모)</span>
         <input id="setExpected" class="text-input num" type="number" inputmode="numeric" min="1" max="99">
       </label>
+      <p class="anon-note" id="setExpectedNote"></p>
       <div class="field">
         <span>후보 (이름을 고치거나 지울 수 있어요)</span>
         <div id="setCands" class="set-cands"></div>
         <button type="button" class="mini-btn" id="addCandBtn">+ 후보 추가</button>
       </div>
       <button type="button" class="big-btn amber" id="applyCfgBtn">저장하고 화면에 반영</button>
+      <hr>
+      <div class="field">
+        <span>인당 투표 수</span>
+        <div class="seg wide" role="group" aria-label="인당 투표 수">
+          <button type="button" class="seg-btn" id="setPv1Btn">1표 · 1명</button>
+          <button type="button" class="seg-btn" id="setPv2Btn">2표 · 서로 다른 2명</button>
+        </div>
+        <p class="anon-note" id="setPvNote"></p>
+      </div>
       <hr>
       <div class="field">
         <span>이름 공개 방식</span>
@@ -388,7 +409,7 @@ body.tv .top { display: none; }
         <p class="anon-note">후보는 그대로 두고 표만 모두 비워요. 지난 표는 되돌릴 수 없어요.</p>
         <button type="button" class="big-btn ghost" id="resetAskBtn">🔄 새 라운드 시작</button>
         <div class="confirm-box" id="resetConfirm" hidden>
-          <p><b>정말 새 라운드를 시작할까요?</b><br>지금까지 모인 <b id="resetCount">0</b>표가 모두 지워져요.</p>
+          <p><b>정말 새 라운드를 시작할까요?</b><br>지금까지 모인 <b id="resetCount">0</b>표(<span id="resetPeople">0</span>명 참여)가 모두 지워져요.</p>
           <div class="confirm-actions">
             <button type="button" class="ghost-btn" id="resetCancelBtn">취소</button>
             <button type="button" class="big-btn danger" id="resetYesBtn">네, 표만 지우기</button>
@@ -427,7 +448,7 @@ body.tv .top { display: none; }
 
   var IS_TV = /(?:^|[?&])mode=tv(?:&|$)/.test(location.search);
   var LS_DEV = 'vqr.device';
-  var LS_SENT_PREFIX = 'vqr.sent.';      // 라운드별 · 이 기기에서 보낸 투표 ID 목록(횟수 표시용, 선택 후보는 저장하지 않음)
+  var LS_SENT_PREFIX = 'vqr.sent.';      // 라운드별 · 이 기기에서 보낸 투표(사람) ID 목록(횟수 표시용, 선택 후보는 저장하지 않음)
   var LS_OLD_VOTE_PREFIX = 'vqr.vote.';  // 예전 1기기 1표 버전이 남긴 기록(잠금 해제 시 정리용)
 
   /* ══════════════════════════════════════════════════════════
@@ -679,9 +700,15 @@ body.tv .top { display: none; }
     if (o.k === 'cfg') {
       if (!NET.cfg || (o.rev || 0) > (NET.cfg.rev || 0)) { NET.cfg = o; renderAll(); }
     } else if (o.k === 'v') {
-      if (o.by && o.c) {
+      // 표는 한 사람당 한 통(ballot). 1인 2표제는 cs:[c1, c2], 예전 1표 메시지는 c:'c1'.
+      var cs = [];
+      if (Array.isArray(o.cs)) cs = o.cs.filter(function (x) { return typeof x === 'string' && x; });
+      else if (o.c) cs = [o.c];
+      var uniq = [];
+      cs.forEach(function (x) { if (uniq.indexOf(x) < 0) uniq.push(x); });
+      if (o.by && uniq.length) {
         var ts = o.ts || 0;
-        if (ts >= (NET.dead[o.by] || 0)) { NET.votes[o.by] = { c: o.c, n: o.n || '', rid: o.rid, ts: ts }; renderAll(); }
+        if (ts >= (NET.dead[o.by] || 0)) { NET.votes[o.by] = { cs: uniq, n: o.n || '', rid: o.rid, ts: ts }; renderAll(); }
       }
     } else if (o.k === 'x') {
       if (o.by) { NET.dead[o.by] = o.ts || 0; if (NET.votes[o.by]) delete NET.votes[o.by]; renderAll(); }
@@ -793,11 +820,17 @@ body.tv .top { display: none; }
   function defaultCfg() {
     var now = Date.now();
     var cands = DEFAULT_CANDS.map(function (n, i) { return { id: 'c' + (i + 1), n: n }; });
-    return { k: 'cfg', rev: now, rid: now, round: 1, title: DEFAULT_TITLE, cands: cands, anon: true, expected: DEFAULT_CANDS.length, ts: now };
+    return { k: 'cfg', rev: now, rid: now, round: 1, title: DEFAULT_TITLE, cands: cands, anon: true, expected: DEFAULT_CANDS.length, pv: 2, ts: now };
   }
   var FALLBACK = defaultCfg();
   FALLBACK.rid = null; FALLBACK.rev = 0;
   function cfg() { return NET.cfg || FALLBACK; }
+  // 인당 투표 수 — 이번 업데이트의 기본은 1인 2표(서로 다른 2명). 설정이 없으면 2표로 본다.
+  function perVoter() {
+    var p = parseInt(cfg().pv, 10);
+    return (p === 1 || p === 2) ? p : 2;
+  }
+  function expectedPeople() { var e = parseInt(cfg().expected, 10); return (e > 0) ? e : (cfg().cands ? cfg().cands.length : DEFAULT_CANDS.length); }
 
   // 표마다 새 고유 ID — 같은 휴대폰에서 여러 명이 투표해도 앞 표를 덮어쓰지 않는다.
   var VOTE_SEQ = 0;
@@ -830,13 +863,18 @@ body.tv .top { display: none; }
     var c = cfg();
     var counts = {}, names = {};
     c.cands.forEach(function (cd) { counts[cd.id] = 0; names[cd.id] = []; });
-    var total = 0;
+    var total = 0, people = 0;
     Object.keys(NET.votes).forEach(function (by) {
       var v = NET.votes[by];
       if (!v || v.rid !== c.rid) return;
-      if (counts[v.c] == null) return;
-      counts[v.c]++; total++;
-      if (v.n) names[v.c].push(v.n);
+      var cs = Array.isArray(v.cs) ? v.cs : (v.c ? [v.c] : []);
+      var counted = false;
+      cs.forEach(function (cid) {
+        if (counts[cid] == null) return;
+        counts[cid]++; total++; counted = true;
+        if (v.n) names[cid].push(v.n);
+      });
+      if (counted) people++;
     });
     var rows = c.cands.map(function (cd, i) {
       return { id: cd.id, n: cd.n, count: counts[cd.id], names: names[cd.id], color: COLORS[i % COLORS.length], idx: i };
@@ -845,7 +883,7 @@ body.tv .top { display: none; }
     var max = 1;
     sorted.forEach(function (r) { if (r.count > max) max = r.count; });
     var top = (sorted.length && sorted[0].count > 0) ? sorted.filter(function (r) { return r.count === sorted[0].count; }) : [];
-    return { rows: sorted, byId: rows, total: total, max: max, top: top };
+    return { rows: sorted, byId: rows, total: total, people: people, max: max, top: top };
   }
 
   function shareUrl() {
@@ -858,14 +896,30 @@ body.tv .top { display: none; }
     } catch (e) { return location.href; }
   }
 
-  var ST = { choice: null, nameMode: 'anon', peek: false, sending: false, justVoted: false, rid: undefined };
+  var ST = { choices: [], nameMode: 'anon', peek: false, sending: false, justVoted: false, rid: undefined };
 
   // 새 라운드가 시작되면 이 화면의 상태(방금 투표함/결과 보기/선택)를 초기화한다.
   function checkRoundChange() {
     var rid = cfg().rid || null;
     if (ST.rid !== rid) {
-      ST.rid = rid; ST.choice = null; ST.peek = false; ST.justVoted = false;
+      ST.rid = rid; ST.choices = []; ST.peek = false; ST.justVoted = false;
     }
+  }
+
+  // 지금 고른 후보 ID 목록을 이번 설정에 맞게 정리한다(지워진 후보 제거 · 인당 투표 수 넘치면 자름).
+  function validChoices() {
+    var c = cfg(), pv = perVoter();
+    var ids = {};
+    c.cands.forEach(function (cd) { ids[cd.id] = 1; });
+    var out = [];
+    ST.choices.forEach(function (id) { if (ids[id] && out.indexOf(id) < 0 && out.length < pv) out.push(id); });
+    ST.choices = out;
+    return out;
+  }
+  function candName(id) {
+    var c = cfg(), nm = '';
+    c.cands.forEach(function (cd) { if (cd.id === id) nm = cd.n; });
+    return nm;
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -882,14 +936,19 @@ body.tv .top { display: none; }
 
   function renderVote() {
     var c = cfg();
-    $('roundTag').textContent = (c.round || 1) + '라운드 · 같은 폰으로 이어서 투표 가능' + (NET.cfg ? '' : ' · 대기 중');
+    var pv = perVoter();
+    var picks = validChoices();
+    $('roundTag').textContent = (c.round || 1) + '라운드 · ' + (pv === 2 ? '1인 2표 (서로 다른 2명)' : '1인 1표') + (NET.cfg ? '' : ' · 대기 중');
     $('topicTitle').textContent = c.title || DEFAULT_TITLE;
+    $('voteSub').innerHTML = (pv === 2
+      ? '이름 <b>2명</b>을 골라 아래 <b>투표하기</b>를 눌러 주세요'
+      : '이름 <b>1명</b>을 골라 아래 <b>투표하기</b>를 눌러 주세요') + ' <span class="nw">· 같은 폰으로 이어서 투표 가능</span>';
 
-    // 이 기기에서 이번 라운드에 보낸 표 수(선택한 후보는 표시하지 않음)
+    // 이 기기에서 이번 라운드에 투표한 사람 수(선택한 후보는 표시하지 않음)
     var nSent = sentCount();
     var sentNote = $('voteSentNote');
     if (nSent > 0) {
-      sentNote.textContent = '📱 이 기기에서 이번 라운드 ' + nSent + '표 보냈어요 · 다음 사람도 같은 휴대폰으로 이어서 투표할 수 있어요';
+      sentNote.textContent = '📱 이 기기에서 이번 라운드 ' + sentNoteText(nSent, pv) + ' · 다음 사람도 같은 휴대폰으로 이어서 투표할 수 있어요';
       sentNote.hidden = false;
     } else { sentNote.hidden = true; sentNote.textContent = ''; }
 
@@ -911,20 +970,31 @@ body.tv .top { display: none; }
     }
     if (!nameInput.value) { try { nameInput.value = sessionStorage.getItem('vqr.name') || ''; } catch (e) {} }
 
-    // 후보 버튼
+    // 후보 버튼 — 최대 pv명까지 토글 선택(서로 다른 후보)
     var grid = $('candGrid');
-    var sig = (NET.cfg ? '1' : '0') + '#' + c.cands.map(function (x) { return x.id + ':' + x.n; }).join('|') + '#' + (ST.choice || '');
+    var sig = (NET.cfg ? '1' : '0') + '#' + c.cands.map(function (x) { return x.id + ':' + x.n; }).join('|') + '#' + pv + '#' + picks.join(',');
     if (grid.dataset.sig !== sig) {
       grid.dataset.sig = sig;
       grid.textContent = '';
       c.cands.forEach(function (cd) {
-        var b = el('button', 'cand' + (ST.choice === cd.id ? ' sel' : ''), cd.n);
+        var on = picks.indexOf(cd.id) >= 0;
+        var b = el('button', 'cand' + (on ? ' sel' : ''), cd.n);
         b.type = 'button';
         b.dataset.cid = cd.id;
-        b.setAttribute('aria-pressed', ST.choice === cd.id ? 'true' : 'false');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
         b.disabled = !NET.cfg;
         b.addEventListener('click', function () {
-          ST.choice = cd.id;
+          var i = ST.choices.indexOf(cd.id);
+          if (i >= 0) {
+            ST.choices.splice(i, 1);
+          } else if (pv === 1) {
+            ST.choices = [cd.id];
+          } else if (ST.choices.length >= pv) {
+            toast('최대 ' + pv + '명까지 고를 수 있어요. 먼저 한 명을 해제해 주세요');
+            return;
+          } else {
+            ST.choices.push(cd.id);
+          }
           renderVote(); renderResult();
         });
         grid.appendChild(b);
@@ -934,26 +1004,40 @@ body.tv .top { display: none; }
     updateVoteBar();
   }
 
+  // "N명(2N표) 투표했어요" — 이 기기에서 보낸 사람 수와 표 수
+  function sentNoteText(nPeople, pv) {
+    return nPeople + '명(' + (nPeople * pv) + '표) 투표했어요';
+  }
+
   function updateVoteBar() {
     var btn = $('voteSubmitBtn');
-    var c = cfg();
-    var chosen = null;
-    c.cands.forEach(function (cd) { if (cd.id === ST.choice) chosen = cd.n; });
+    var pv = perVoter();
+    var n = ST.choices.length;
     if (!NET.cfg) { btn.disabled = true; btn.textContent = '진행자 화면을 기다리는 중…'; return; }
     if (ST.sending) { btn.disabled = true; btn.textContent = '보내는 중…'; return; }
-    if (!chosen) { btn.disabled = true; btn.textContent = '이름을 먼저 골라 주세요'; return; }
+    if (pv === 1) {
+      if (n < 1) { btn.disabled = true; btn.textContent = '1명을 골라 주세요 (0/1)'; return; }
+      btn.disabled = false;
+      btn.textContent = '✅ ' + candName(ST.choices[0]) + '에게 투표하기';
+      return;
+    }
+    if (n === 0) { btn.disabled = true; btn.textContent = '2명을 골라 주세요 (0/2)'; return; }
+    if (n === 1) { btn.disabled = true; btn.textContent = '1명 더 골라 주세요 (1/2)'; return; }
     btn.disabled = false;
-    btn.textContent = '✓ ' + chosen + '에게 투표하기';
+    btn.textContent = '✅ 2명에게 투표하기';
   }
 
   function renderResult() {
     var c = cfg();
     var t = tally();
+    var pv = perVoter();
     var nSent = sentCount();
     $('resRoundTag').textContent = (c.round || 1) + '라운드 · 실시간 결과';
     $('resTitle').textContent = c.title || DEFAULT_TITLE;
     $('resTotal').textContent = t.total;
-    $('resExpected').textContent = c.expected || c.cands.length;
+    $('resExpectedVotes').textContent = expectedPeople() * pv;
+    $('resPeople').textContent = t.people;
+    $('resExpected').textContent = expectedPeople();
 
     // 1위 배너
     var wb = $('winBanner');
@@ -971,7 +1055,9 @@ body.tv .top { display: none; }
       chip.textContent = '';
       chip.appendChild(document.createTextNode('이 기기에서 이번 라운드 '));
       chip.appendChild(el('b', '', String(nSent)));
-      chip.appendChild(document.createTextNode('표 보냈어요'));
+      chip.appendChild(document.createTextNode('명('));
+      chip.appendChild(el('b', '', String(nSent * pv)));
+      chip.appendChild(document.createTextNode('표) 투표했어요'));
     }
 
     // 막대그래프
@@ -1003,10 +1089,13 @@ body.tv .top { display: none; }
   function renderTV() {
     var c = cfg();
     var t = tally();
-    $('tvRound').textContent = (c.round || 1) + '라운드 · ' + (c.anon ? '익명 투표' : '이름 표시 허용');
+    var pv = perVoter();
+    $('tvRound').textContent = (c.round || 1) + '라운드 · ' + (pv === 2 ? '1인 2표 (서로 다른 2명)' : '1인 1표') + ' · ' + (c.anon ? '익명 투표' : '이름 표시 허용');
     $('tvTopic').textContent = c.title || DEFAULT_TITLE;
     $('tvTotal').textContent = t.total;
-    $('tvExpected').textContent = c.expected || c.cands.length;
+    $('tvExpectedVotes').textContent = expectedPeople() * pv;
+    $('tvPeople').textContent = t.people;
+    $('tvExpected').textContent = expectedPeople();
 
     var url = shareUrl();
     if (NET.qrText !== url) {
@@ -1058,7 +1147,7 @@ body.tv .top { display: none; }
     renderLive();
     if (IS_TV) { renderTV(); syncView(); }
     else { renderVote(); renderResult(); syncView(); }
-    if (!$('settingsMask').hidden) renderAnonButtons();
+    if (!$('settingsMask').hidden) { renderAnonButtons(); renderPvButtons(); }
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1071,7 +1160,9 @@ body.tv .top { display: none; }
 
   function submitVote() {
     if (!NET.cfg) { toast('진행자 화면(TV)이 아직 열리지 않았어요'); return; }
-    if (!ST.choice || ST.sending) return;
+    var pv = perVoter();
+    var picks = validChoices().slice();
+    if (picks.length < pv || ST.sending) return;
     var c = cfg();
     var nm = '';
     var usedName = false;
@@ -1080,21 +1171,21 @@ body.tv .top { display: none; }
       if (!nm) { toast('표시할 이름을 적어 주세요'); $('nameInput').focus(); return; }
       usedName = true;
     }
-    var voteId = newVoteId();   // 표마다 새 ID → 앞 표는 절대 덮어쓰지 않고 그대로 누적
+    var ballotId = newVoteId();   // 투표 한 통(사람 한 명)마다 새 ID → 앞 표는 절대 덮어쓰지 않고 그대로 누적
     ST.sending = true; updateVoteBar();
-    publish({ k: 'v', rid: c.rid, by: voteId, c: ST.choice, n: nm }).then(function () {
+    publish({ k: 'v', rid: c.rid, by: ballotId, cs: picks, n: nm }).then(function () {
       ST.sending = false;
-      addSentVote(voteId);
+      addSentVote(ballotId);
       ST.justVoted = true;
       ST.peek = false;
-      ST.choice = null;         // 다음 사람이 이어서 고를 수 있게 선택을 비운다
+      ST.choices = [];          // 다음 사람이 이어서 고를 수 있게 선택을 비운다
       if (usedName) {
         $('nameInput').value = '';
         try { sessionStorage.removeItem('vqr.name'); } catch (e) {}
       }
       renderAll();
       try { window.scrollTo(0, 0); } catch (e) {}
-      toast('투표 완료! 이번 라운드 이 기기에서 ' + sentCount() + '표 보냈어요 🎉');
+      toast(pv === 2 ? '투표 완료! 2명에게 투표했어요 🎉' : '투표 완료! 1명에게 투표했어요 🎉');
     }).catch(function () {
       ST.sending = false; updateVoteBar();
       toast('전송이 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요');
@@ -1105,7 +1196,7 @@ body.tv .top { display: none; }
   function nextVoter() {
     ST.justVoted = false;
     ST.peek = false;
-    ST.choice = null;
+    ST.choices = [];
     renderAll();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
@@ -1140,6 +1231,7 @@ body.tv .top { display: none; }
     $('setExpected').value = c.expected || c.cands.length;
     renderCandEditor();
     renderAnonButtons();
+    renderPvButtons();
     $('resetConfirm').hidden = true;
     $('resetAskBtn').hidden = false;
     $('settingsMask').hidden = false;
@@ -1172,6 +1264,25 @@ body.tv .top { display: none; }
     $('setAnonNote').textContent = c.anon
       ? '지금은 익명 투표만 받아요. 결과에는 표 수만 보여요.'
       : '지금은 투표하는 사람이 자기 이름을 표시할 수 있어요. 결과 막대에 이름이 보여요.';
+  }
+
+  // 인당 투표 수(1표 / 2표) 버튼·안내 — 기본은 1인 2표
+  function renderPvButtons() {
+    var pv = perVoter();
+    var people = expectedPeople();
+    $('setPv1Btn').classList.toggle('active', pv === 1);
+    $('setPv2Btn').classList.toggle('active', pv === 2);
+    $('setPvNote').textContent = (pv === 2
+      ? '지금은 1인 2표예요 — 한 사람이 서로 다른 2명을 고르면 2표가 들어가요.'
+      : '지금은 1인 1표예요 — 한 사람이 1명을 고르면 1표가 들어가요.')
+      + ' 참가 인원 ' + people + '명 × ' + pv + '표 = 총 ' + (people * pv) + '표가 기준이고, 바꾸면 바로 반영돼요.';
+    $('setExpectedNote').textContent = '지금 기준: ' + people + '명 × ' + pv + '표 = 총 ' + (people * pv) + '표 (TV·결과 화면의 분모)';
+  }
+
+  function setPv(pv) {
+    if (perVoter() === pv) return;
+    publishCfg({ pv: pv });
+    toast(pv === 2 ? '이제 1인 2표(서로 다른 2명)로 받아요' : '이제 1인 1표로 받아요');
   }
 
   function applyCfg() {
@@ -1247,8 +1358,12 @@ body.tv .top { display: none; }
     $('applyCfgBtn').addEventListener('click', applyCfg);
     $('setAnonBtn').addEventListener('click', function () { publishCfg({ anon: true }); toast('이제 익명으로 받아요'); });
     $('setOpenBtn').addEventListener('click', function () { publishCfg({ anon: false }); toast('이제 이름 표시를 허용해요'); });
+    $('setPv1Btn').addEventListener('click', function () { setPv(1); });
+    $('setPv2Btn').addEventListener('click', function () { setPv(2); });
     $('resetAskBtn').addEventListener('click', function () {
-      $('resetCount').textContent = tally().total;
+      var t = tally();
+      $('resetCount').textContent = t.total;
+      $('resetPeople').textContent = t.people;
       $('resetConfirm').hidden = false;
       $('resetAskBtn').hidden = true;
     });
@@ -1271,7 +1386,7 @@ body.tv .top { display: none; }
   }
 
     // 테스트·디버그용 훅
-  window.__voteApp = { QR: QR, NET: NET, cfg: cfg, tally: tally, publish: publish, handleRaw: handleRaw, applyObject: applyObject, shareUrl: shareUrl, pollServer: pollServer, pollAll: catchUp, ST: ST, sentCount: sentCount, sentVoteIds: sentVoteIds, nextVoter: nextVoter, syncView: syncView };
+  window.__voteApp = { QR: QR, NET: NET, cfg: cfg, tally: tally, publish: publish, handleRaw: handleRaw, applyObject: applyObject, shareUrl: shareUrl, pollServer: pollServer, pollAll: catchUp, ST: ST, sentCount: sentCount, sentVoteIds: sentVoteIds, nextVoter: nextVoter, syncView: syncView, perVoter: perVoter, expectedPeople: expectedPeople, setPv: setPv };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
