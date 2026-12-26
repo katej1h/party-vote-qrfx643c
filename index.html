@@ -169,8 +169,18 @@ body.tv .big-btn { color: #231A00; }
   animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
 }
 @keyframes pop { 0% { transform: scale(.9); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
-.my-chip { margin-top: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--chip); border: 2px solid var(--amber); font-weight: 800; font-size: 15px; }
-.my-chip .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+/* 투표 완료 카드 — 앞 표는 그대로, 같은 폰으로 이어서 투표 */
+.done-card {
+  margin-top: 12px; padding: 16px; border-radius: 18px;
+  background: var(--card); border: 2px solid var(--amber); box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+  animation: pop .35s cubic-bezier(.2, 1.4, .4, 1);
+}
+.done-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 25px; line-height: 1.2; color: var(--ink); }
+.done-sub { font-size: 14.5px; color: var(--ink2); }
+.sent-chip { align-self: flex-start; display: inline-block; padding: 5px 13px; border-radius: 999px; background: var(--chip); border: 1.5px solid var(--amber); font-weight: 800; font-size: 14.5px; }
+.sent-chip b { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 21px; color: var(--amber-d); margin: 0 2px; }
+.sent-note { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--chip); border: 1.5px dashed var(--amber); font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--ink); }
 
 .res-bars { margin-top: 12px; }
 .res-row {
@@ -275,9 +285,10 @@ body.tv .top { display: none; }
   <!-- ① 참가자 투표 화면 -->
   <section id="voteView" class="view vote-view" aria-label="투표하기">
     <div class="hero">
-      <p class="kicker" id="roundTag">1라운드 · 1인 1표</p>
+      <p class="kicker" id="roundTag">1라운드 · 같은 폰으로 이어서 투표 가능</p>
       <h1 class="topic" id="topicTitle">오늘 밤 인기 1위는?</h1>
       <p class="sub" id="voteSub">이름을 누르고 아래 <b>투표하기</b>를 눌러 주세요</p>
+      <p class="sent-note" id="voteSentNote" hidden></p>
     </div>
     <div id="anonRow" class="anon-row">
       <div class="seg" role="group" aria-label="이름 표시 방법">
@@ -302,8 +313,13 @@ body.tv .top { display: none; }
       <h1 class="topic small" id="resTitle">오늘 밤 인기 1위는?</h1>
       <div class="total-chip"><b id="resTotal">0</b><span>/</span><span id="resExpected">14</span><span>명 투표</span></div>
     </div>
+    <div id="doneCard" class="done-card" hidden>
+      <p class="done-title">✅ 투표 완료!</p>
+      <p class="done-sub">앞사람 표는 그대로 남아 있어요. 같은 휴대폰으로 다음 사람도 이어서 투표할 수 있어요.</p>
+      <p class="sent-chip" id="sentChip"></p>
+      <button type="button" class="big-btn amber" id="nextVoterBtn">➡️ 다음 사람 이어서 투표하기</button>
+    </div>
     <div id="winBanner" class="win-banner" hidden></div>
-    <div id="myVoteChip" class="my-chip" hidden></div>
     <div id="resBars" class="res-bars"></div>
     <div class="res-foot">
       <button type="button" class="ghost-btn" id="backVoteBtn" hidden>← 투표하러 가기</button>
@@ -381,9 +397,9 @@ body.tv .top { display: none; }
       </div>
       <hr>
       <div class="field">
-        <span>테스트용</span>
-        <p class="anon-note">이 기기의 투표 잠금을 풀어 다시 투표해 볼 수 있어요(진행자 확인용).</p>
-        <button type="button" class="mini-btn" id="unlockBtn">🔓 이 기기 투표 잠금 해제</button>
+        <span>이 기기 기록 (테스트용)</span>
+        <p class="anon-note">이 기기에서 이번 라운드에 보낸 표 횟수 기록을 지워요. 이미 보낸 표는 결과에 그대로 남아 있어요.</p>
+        <button type="button" class="mini-btn" id="unlockBtn">🧹 이 기기 보낸 표 기록 초기화</button>
       </div>
     </div>
   </section>
@@ -411,7 +427,8 @@ body.tv .top { display: none; }
 
   var IS_TV = /(?:^|[?&])mode=tv(?:&|$)/.test(location.search);
   var LS_DEV = 'vqr.device';
-  var LS_VOTE_PREFIX = 'vqr.vote.';
+  var LS_SENT_PREFIX = 'vqr.sent.';      // 라운드별 · 이 기기에서 보낸 투표 ID 목록(횟수 표시용, 선택 후보는 저장하지 않음)
+  var LS_OLD_VOTE_PREFIX = 'vqr.vote.';  // 예전 1기기 1표 버전이 남긴 기록(잠금 해제 시 정리용)
 
   /* ══════════════════════════════════════════════════════════
      2. QR 코드 인코더 (byte 모드 · ECC M · 버전 1~10, 순수 JS)
@@ -782,15 +799,32 @@ body.tv .top { display: none; }
   FALLBACK.rid = null; FALLBACK.rev = 0;
   function cfg() { return NET.cfg || FALLBACK; }
 
-  function myVote() {
-    var c = cfg();
-    if (!c.rid || !NET.cfg) return null;
-    try {
-      var o = JSON.parse(localStorage.getItem(LS_VOTE_PREFIX + c.rid) || 'null');
-      return (o && o.c) ? o : null;
-    } catch (e) { return null; }
+  // 표마다 새 고유 ID — 같은 휴대폰에서 여러 명이 투표해도 앞 표를 덮어쓰지 않는다.
+  var VOTE_SEQ = 0;
+  function newVoteId() {
+    VOTE_SEQ++;
+    return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + VOTE_SEQ.toString(36);
   }
-  function saveMyVote(v) { try { localStorage.setItem(LS_VOTE_PREFIX + cfg().rid, JSON.stringify(v)); } catch (e) {} }
+
+  function sentVoteIds() {
+    var rid = cfg().rid;
+    if (!rid) return [];
+    try {
+      var a = JSON.parse(localStorage.getItem(LS_SENT_PREFIX + rid) || '[]');
+      return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && x; }) : [];
+    } catch (e) { return []; }
+  }
+  function sentCount() { return sentVoteIds().length; }
+  function addSentVote(id) {
+    var rid = cfg().rid;
+    if (!rid) return;
+    var a = sentVoteIds(); a.push(id);
+    try { localStorage.setItem(LS_SENT_PREFIX + rid, JSON.stringify(a)); } catch (e) {}
+  }
+  function clearSentVotes() {
+    var rid = cfg().rid;
+    if (rid) { try { localStorage.removeItem(LS_SENT_PREFIX + rid); } catch (e) {} }
+  }
 
   function tally() {
     var c = cfg();
@@ -824,7 +858,15 @@ body.tv .top { display: none; }
     } catch (e) { return location.href; }
   }
 
-  var ST = { choice: null, nameMode: 'anon', peek: false, sending: false };
+  var ST = { choice: null, nameMode: 'anon', peek: false, sending: false, justVoted: false, rid: undefined };
+
+  // 새 라운드가 시작되면 이 화면의 상태(방금 투표함/결과 보기/선택)를 초기화한다.
+  function checkRoundChange() {
+    var rid = cfg().rid || null;
+    if (ST.rid !== rid) {
+      ST.rid = rid; ST.choice = null; ST.peek = false; ST.justVoted = false;
+    }
+  }
 
   /* ══════════════════════════════════════════════════════════
      5. 그리기 — 참가자
@@ -840,8 +882,16 @@ body.tv .top { display: none; }
 
   function renderVote() {
     var c = cfg();
-    $('roundTag').textContent = (c.round || 1) + '라운드 · 1인 1표' + (NET.cfg ? '' : ' · 대기 중');
+    $('roundTag').textContent = (c.round || 1) + '라운드 · 같은 폰으로 이어서 투표 가능' + (NET.cfg ? '' : ' · 대기 중');
     $('topicTitle').textContent = c.title || DEFAULT_TITLE;
+
+    // 이 기기에서 이번 라운드에 보낸 표 수(선택한 후보는 표시하지 않음)
+    var nSent = sentCount();
+    var sentNote = $('voteSentNote');
+    if (nSent > 0) {
+      sentNote.textContent = '📱 이 기기에서 이번 라운드 ' + nSent + '표 보냈어요 · 다음 사람도 같은 휴대폰으로 이어서 투표할 수 있어요';
+      sentNote.hidden = false;
+    } else { sentNote.hidden = true; sentNote.textContent = ''; }
 
     // 익명/이름 토글
     var anonRow = $('anonRow');
@@ -899,7 +949,7 @@ body.tv .top { display: none; }
   function renderResult() {
     var c = cfg();
     var t = tally();
-    var my = myVote();
+    var nSent = sentCount();
     $('resRoundTag').textContent = (c.round || 1) + '라운드 · 실시간 결과';
     $('resTitle').textContent = c.title || DEFAULT_TITLE;
     $('resTotal').textContent = t.total;
@@ -913,17 +963,16 @@ body.tv .top { display: none; }
       wb.hidden = false;
     } else { wb.hidden = true; wb.textContent = ''; }
 
-    // 내 표 칩
-    var chip = $('myVoteChip');
-    if (my) {
-      var mine = null, myColor = 'var(--amber)';
-      t.byId.forEach(function (r) { if (r.id === my.c) { mine = r; myColor = r.color; } });
+    // 투표 완료 카드 — 방금 표를 보낸 화면에서만 보인다(누구를 골랐는지는 남기지 않음)
+    var done = $('doneCard');
+    done.hidden = !ST.justVoted;
+    if (ST.justVoted) {
+      var chip = $('sentChip');
       chip.textContent = '';
-      chip.appendChild(el('span', 'dot'));
-      chip.firstChild.style.background = myColor;
-      chip.appendChild(el('span', '', '내 표: ' + (mine ? mine.n : '알 수 없음') + (my.n ? ' (' + my.n + ')' : ' · 익명')));
-      chip.hidden = false;
-    } else { chip.hidden = true; }
+      chip.appendChild(document.createTextNode('이 기기에서 이번 라운드 '));
+      chip.appendChild(el('b', '', String(nSent)));
+      chip.appendChild(document.createTextNode('표 보냈어요'));
+    }
 
     // 막대그래프
     var bars = $('resBars');
@@ -948,7 +997,7 @@ body.tv .top { display: none; }
       }
     });
 
-    $('backVoteBtn').hidden = !!my;
+    $('backVoteBtn').hidden = ST.justVoted;
   }
 
   function renderTV() {
@@ -1001,10 +1050,11 @@ body.tv .top { display: none; }
 
   function syncView() {
     if (IS_TV) { showView('tvView'); return; }
-    showView((myVote() || ST.peek) ? 'resultView' : 'voteView');
+    showView((ST.justVoted || ST.peek) ? 'resultView' : 'voteView');
   }
 
   function renderAll() {
+    if (!IS_TV) checkRoundChange();
     renderLive();
     if (IS_TV) { renderTV(); syncView(); }
     else { renderVote(); renderResult(); syncView(); }
@@ -1024,23 +1074,40 @@ body.tv .top { display: none; }
     if (!ST.choice || ST.sending) return;
     var c = cfg();
     var nm = '';
+    var usedName = false;
     if (!c.anon && ST.nameMode === 'name') {
       nm = ($('nameInput').value || '').trim().slice(0, 10);
       if (!nm) { toast('표시할 이름을 적어 주세요'); $('nameInput').focus(); return; }
-      try { sessionStorage.setItem('vqr.name', nm); } catch (e) {}
+      usedName = true;
     }
-    var myDev = getDeviceId();
+    var voteId = newVoteId();   // 표마다 새 ID → 앞 표는 절대 덮어쓰지 않고 그대로 누적
     ST.sending = true; updateVoteBar();
-    publish({ k: 'v', rid: c.rid, by: myDev, c: ST.choice, n: nm }).then(function () {
+    publish({ k: 'v', rid: c.rid, by: voteId, c: ST.choice, n: nm }).then(function () {
       ST.sending = false;
-      saveMyVote({ by: myDev, c: ST.choice, n: nm, rid: c.rid });
+      addSentVote(voteId);
+      ST.justVoted = true;
       ST.peek = false;
+      ST.choice = null;         // 다음 사람이 이어서 고를 수 있게 선택을 비운다
+      if (usedName) {
+        $('nameInput').value = '';
+        try { sessionStorage.removeItem('vqr.name'); } catch (e) {}
+      }
       renderAll();
-      toast('투표 완료! 결과가 실시간으로 바뀌어요 🎉');
+      try { window.scrollTo(0, 0); } catch (e) {}
+      toast('투표 완료! 이번 라운드 이 기기에서 ' + sentCount() + '표 보냈어요 🎉');
     }).catch(function () {
       ST.sending = false; updateVoteBar();
       toast('전송이 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요');
     });
+  }
+
+  // 「다음 사람 이어서 투표하기」 — 투표 화면으로 돌아가 선택을 비운다.
+  function nextVoter() {
+    ST.justVoted = false;
+    ST.peek = false;
+    ST.choice = null;
+    renderAll();
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1141,9 +1208,11 @@ body.tv .top { display: none; }
 
   function unlockDevice() {
     var c = cfg();
-    if (c.rid) { try { localStorage.removeItem(LS_VOTE_PREFIX + c.rid); } catch (e) {} }
-    publish({ k: 'x', by: getDeviceId() }).catch(function () {});
-    toast('🔓 이 기기의 투표 잠금을 풀었어요. 참가자 화면에서 다시 투표해 보세요');
+    clearSentVotes();
+    if (c.rid) { try { localStorage.removeItem(LS_OLD_VOTE_PREFIX + c.rid); } catch (e) {} }
+    ST.justVoted = false; ST.peek = false;
+    renderAll();
+    toast('🧹 이 기기에서 보낸 표 기록을 지웠어요. 이미 보낸 표는 결과에 그대로 남아 있어요');
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1160,8 +1229,9 @@ body.tv .top { display: none; }
     $('anonBtn').addEventListener('click', function () { pickNameMode('anon'); });
     $('nameBtn').addEventListener('click', function () { pickNameMode('name'); });
     $('voteSubmitBtn').addEventListener('click', submitVote);
-    $('peekBtn').addEventListener('click', function () { ST.peek = true; syncView(); });
+    $('peekBtn').addEventListener('click', function () { ST.peek = true; ST.justVoted = false; syncView(); try { window.scrollTo(0, 0); } catch (e) {} });
     $('backVoteBtn').addEventListener('click', function () { ST.peek = false; syncView(); });
+    $('nextVoterBtn').addEventListener('click', nextVoter);
 
     $('openSettings').addEventListener('click', openSettings);
     $('closeSettings').addEventListener('click', closeSettings);
@@ -1201,7 +1271,7 @@ body.tv .top { display: none; }
   }
 
     // 테스트·디버그용 훅
-  window.__voteApp = { QR: QR, NET: NET, cfg: cfg, tally: tally, publish: publish, handleRaw: handleRaw, applyObject: applyObject, shareUrl: shareUrl, pollServer: pollServer, pollAll: catchUp, ST: ST, myVote: myVote, syncView: syncView };
+  window.__voteApp = { QR: QR, NET: NET, cfg: cfg, tally: tally, publish: publish, handleRaw: handleRaw, applyObject: applyObject, shareUrl: shareUrl, pollServer: pollServer, pollAll: catchUp, ST: ST, sentCount: sentCount, sentVoteIds: sentVoteIds, nextVoter: nextVoter, syncView: syncView };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
